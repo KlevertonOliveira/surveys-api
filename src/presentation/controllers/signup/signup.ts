@@ -1,8 +1,12 @@
 import { MissingParamError } from "@/presentation/errors";
-import { badRequest } from "@/presentation/helpers/http-helper/http-helper";
-import { HttpRequest, HttpResponse } from "@/presentation/protocols";
+import { badRequest } from "@/presentation/helpers";
+import {
+  Controller,
+  HttpRequest,
+  HttpResponse,
+} from "@/presentation/protocols";
 
-export class SignUpController {
+export class SignUpController implements Controller {
   handle(httpRequest: HttpRequest): HttpResponse {
     if (!httpRequest.body.name) {
       return badRequest(new MissingParamError("name"));
