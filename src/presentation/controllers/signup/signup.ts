@@ -8,6 +8,10 @@ export class SignUpController {
       return badRequest(new MissingParamError("name"));
     }
 
-    return badRequest(new MissingParamError("email"));
+    if (!httpRequest.body.email) {
+      return badRequest(new MissingParamError("email"));
+    }
+
+    return badRequest(new MissingParamError("password"));
   }
 }
