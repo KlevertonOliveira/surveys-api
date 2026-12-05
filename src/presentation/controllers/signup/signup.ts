@@ -1,5 +1,7 @@
+import { HttpRequest, HttpResponse } from "@/presentation/protocols";
+
 export class SignUpController {
-  handle(httpRequest: any): any {
+  handle(httpRequest: HttpRequest): HttpResponse {
     if (!httpRequest.body.name) {
       return {
         body: new Error("Missing param: name"),
@@ -7,11 +9,9 @@ export class SignUpController {
       };
     }
 
-    if (!httpRequest.body.email) {
-      return {
-        body: new Error("Missing param: email"),
-        statusCode: 400,
-      };
-    }
+    return {
+      body: new Error("Missing param: email"),
+      statusCode: 400,
+    };
   }
 }
