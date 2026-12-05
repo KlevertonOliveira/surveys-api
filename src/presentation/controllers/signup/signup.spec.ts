@@ -1,15 +1,29 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { SignUpController } from "@/presentation/controllers";
-import { MissingParamError } from "@/presentation/errors";
+import { InvalidParamError, MissingParamError } from "@/presentation/errors";
 import { faker } from "@faker-js/faker";
+import { EmailValidator } from "@/presentation/protocols";
 
 type SutTypes = {
   sut: SignUpController;
+  emailValidator: EmailValidator;
 };
 
+class EmailValidatorStub implements EmailValidator {
+  isValid(_email: string): boolean {
+    return true;
+  }
+}
+
 const makeSut = (): SutTypes => {
+  const emailValidatorStub = new EmailValidatorStub();
+  const sut = new SignUpController({
+    emailValidator: emailValidatorStub,
+  });
+
   return {
-    sut: new SignUpController(),
+    sut,
+    emailValidator: emailValidatorStub,
   };
 };
 
@@ -27,6 +41,7 @@ describe("SignUp Controller", () => {
     };
 
     const httpResponse = sut.handle(httpRequest);
+
     expect(httpResponse.statusCode).toBe(400);
     expect(httpResponse.body).toEqual(new MissingParamError("name"));
   });
@@ -44,6 +59,7 @@ describe("SignUp Controller", () => {
     };
 
     const httpResponse = sut.handle(httpRequest);
+
     expect(httpResponse.statusCode).toBe(400);
     expect(httpResponse.body).toEqual(new MissingParamError("email"));
   });
@@ -60,6 +76,7 @@ describe("SignUp Controller", () => {
     };
 
     const httpResponse = sut.handle(httpRequest);
+
     expect(httpResponse.statusCode).toBe(400);
     expect(httpResponse.body).toEqual(new MissingParamError("password"));
   });
@@ -76,9 +93,30 @@ describe("SignUp Controller", () => {
     };
 
     const httpResponse = sut.handle(httpRequest);
+
     expect(httpResponse.statusCode).toBe(400);
     expect(httpResponse.body).toEqual(
       new MissingParamError("passwordConfirmation"),
     );
+  });
+
+  test("Should return 400 if an invalid email is provided", () => {
+    const { sut, emailValidator } = makeSut();
+    vi.spyOn(emailValidator, "isValid").mockReturnValue(false);
+
+    const password = faker.internet.password();
+    const httpRequest = {
+      body: {
+        name: faker.person.firstName(),
+        email: faker.internet.email(),
+        password,
+        passwordConfirmation: password,
+      },
+    };
+
+    const httpResponse = sut.handle(httpRequest);
+
+    expect(httpResponse.statusCode).toBe(400);
+    expect(httpResponse.body).toEqual(new InvalidParamError("email"));
   });
 });
