@@ -9,7 +9,14 @@
     "typecheck": "tsc --noEmit",
     "start": "node dist/main.js",
     "lint": "eslint . --max-warnings=0",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run --silent --reporter=minimal --passWithNoTests",
+    "test:c": "npm run test -- --changed --watch",
+    "test:unit": "npm test -- --watch --changed --project=unit",
+    "test:int": "npm test -- --watch --changed --project=integration",
+    "test:staged": "npm test -- related",
+    "test:ci": "npm test -- --coverage",
+    "test:coverage:ui": "vitest --coverage"
   },
   "repository": {
     "type": "git",
@@ -26,11 +33,13 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "tsc-alias": "^1.9.12",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }
