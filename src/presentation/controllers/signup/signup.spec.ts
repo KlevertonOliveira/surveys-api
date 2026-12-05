@@ -1,6 +1,10 @@
 import { describe, expect, test, vi } from "vitest";
 import { SignUpController } from "@/presentation/controllers";
-import { InvalidParamError, MissingParamError } from "@/presentation/errors";
+import {
+  InvalidParamError,
+  MissingParamError,
+  ServerError,
+} from "@/presentation/errors";
 import { faker } from "@faker-js/faker";
 import { EmailValidator } from "@/presentation/protocols";
 
@@ -138,5 +142,27 @@ describe("SignUp Controller", () => {
     sut.handle(httpRequest);
 
     expect(emailValidatorSpy).toHaveBeenCalledWith(email);
+  });
+
+  test("Should return 500 if EmailValidator throws", () => {
+    const { sut, emailValidator } = makeSut();
+    vi.spyOn(emailValidator, "isValid").mockImplementation(() => {
+      throw new Error();
+    });
+
+    const password = faker.internet.password();
+    const httpRequest = {
+      body: {
+        name: faker.person.firstName(),
+        email: faker.internet.email(),
+        password,
+        passwordConfirmation: password,
+      },
+    };
+
+    const httpResponse = sut.handle(httpRequest);
+
+    expect(httpResponse.statusCode).toBe(500);
+    expect(httpResponse.body).toEqual(new ServerError());
   });
 });
