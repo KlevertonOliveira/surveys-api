@@ -1,11 +1,21 @@
 import { describe, expect, test } from "vitest";
-import { faker } from "@faker-js/faker";
-import { SignUpController } from "./signup";
+import { SignUpController } from "@/presentation/controllers";
 import { MissingParamError } from "@/presentation/errors";
+import { faker } from "@faker-js/faker";
+
+type SutTypes = {
+  sut: SignUpController;
+};
+
+const makeSut = (): SutTypes => {
+  return {
+    sut: new SignUpController(),
+  };
+};
 
 describe("SignUp Controller", () => {
   test("Should return 400 if no name is provided", () => {
-    const sut = new SignUpController();
+    const { sut } = makeSut();
 
     const password = faker.internet.password();
     const httpRequest = {
@@ -22,7 +32,7 @@ describe("SignUp Controller", () => {
   });
 
   test("Should return 400 if no email is provided", () => {
-    const sut = new SignUpController();
+    const { sut } = makeSut();
 
     const password = faker.internet.password();
     const httpRequest = {
@@ -39,7 +49,7 @@ describe("SignUp Controller", () => {
   });
 
   test("Should return 400 if no password is provided", () => {
-    const sut = new SignUpController();
+    const { sut } = makeSut();
 
     const httpRequest = {
       body: {
@@ -55,7 +65,7 @@ describe("SignUp Controller", () => {
   });
 
   test("Should return 400 if no password confirmation is provided", () => {
-    const sut = new SignUpController();
+    const { sut } = makeSut();
 
     const httpRequest = {
       body: {
