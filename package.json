@@ -15,5 +15,9 @@
   "bugs": {
     "url": "https://github.com/KlevertonOliveira/surveys-api/issues"
   },
-  "homepage": "https://github.com/KlevertonOliveira/surveys-api#readme"
+  "homepage": "https://github.com/KlevertonOliveira/surveys-api#readme",
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0"
+  }
 }
