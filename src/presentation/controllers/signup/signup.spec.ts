@@ -119,4 +119,24 @@ describe("SignUp Controller", () => {
     expect(httpResponse.statusCode).toBe(400);
     expect(httpResponse.body).toEqual(new InvalidParamError("email"));
   });
+
+  test("Should call EmailValidator with correct email", () => {
+    const { sut, emailValidator } = makeSut();
+    const emailValidatorSpy = vi.spyOn(emailValidator, "isValid");
+
+    const email = faker.internet.email();
+    const password = faker.internet.password();
+    const httpRequest = {
+      body: {
+        name: faker.person.firstName(),
+        email,
+        password,
+        passwordConfirmation: password,
+      },
+    };
+
+    sut.handle(httpRequest);
+
+    expect(emailValidatorSpy).toHaveBeenCalledWith(email);
+  });
 });
