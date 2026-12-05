@@ -1,5 +1,5 @@
 import { InvalidParamError, MissingParamError } from "@/presentation/errors";
-import { badRequest } from "@/presentation/helpers";
+import { badRequest, serverError } from "@/presentation/helpers";
 import {
   Controller,
   EmailValidator,
@@ -16,22 +16,27 @@ export class SignUpController implements Controller {
 
   // @ts-ignore
   handle(httpRequest: HttpRequest): HttpResponse {
-    const requiredFields = [
-      "name",
-      "email",
-      "password",
-      "passwordConfirmation",
-    ];
+    try {
+      const requiredFields = [
+        "name",
+        "email",
+        "password",
+        "passwordConfirmation",
+      ];
 
-    for (const field of requiredFields) {
-      if (!httpRequest.body[field]) {
-        return badRequest(new MissingParamError(field));
+      for (const field of requiredFields) {
+        if (!httpRequest.body[field]) {
+          return badRequest(new MissingParamError(field));
+        }
       }
+
+      const { email } = httpRequest.body;
+
+      const isValid = this.deps.emailValidator.isValid(email);
+      if (!isValid) return badRequest(new InvalidParamError("email"));
+    } catch (error) {
+      console.error(error);
+      return serverError();
     }
-
-    const { email } = httpRequest.body;
-
-    const isValid = this.deps.emailValidator.isValid(email);
-    if (!isValid) return badRequest(new InvalidParamError("email"));
   }
 }

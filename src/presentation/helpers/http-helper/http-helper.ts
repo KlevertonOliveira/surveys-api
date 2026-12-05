@@ -1,8 +1,16 @@
+import { ServerError } from "@/presentation/errors";
 import { HttpResponse, HttpStatusCode } from "@/presentation/protocols";
 
 export const badRequest = (error: Error): HttpResponse => {
   return {
     statusCode: HttpStatusCode.badRequest,
     body: error,
+  };
+};
+
+export const serverError = (): HttpResponse => {
+  return {
+    statusCode: HttpStatusCode.serverError,
+    body: new ServerError(),
   };
 };
