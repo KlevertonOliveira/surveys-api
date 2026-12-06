@@ -5,13 +5,27 @@ import {
   MissingParamError,
   ServerError,
 } from "@/presentation/errors";
-import { faker } from "@faker-js/faker";
 import { EmailValidator } from "@/presentation/protocols";
+import { AddAccount, AddAccountParams } from "@/domain/usecases";
+import { AccountModel } from "@/domain/models";
+import { faker } from "@faker-js/faker";
 
 type SutTypes = {
   sut: SignUpController;
   emailValidator: EmailValidator;
+  addAccount: AddAccount;
 };
+
+class AddAccountStub implements AddAccount {
+  add(_account: AddAccountParams): AccountModel {
+    return {
+      id: faker.string.uuid(),
+      name: faker.person.firstName(),
+      email: faker.internet.email(),
+      password: faker.internet.password(),
+    };
+  }
+}
 
 class EmailValidatorStub implements EmailValidator {
   isValid(_email: string): boolean {
@@ -21,13 +35,17 @@ class EmailValidatorStub implements EmailValidator {
 
 const makeSut = (): SutTypes => {
   const emailValidatorStub = new EmailValidatorStub();
+  const addAccountStub = new AddAccountStub();
+
   const sut = new SignUpController({
     emailValidator: emailValidatorStub,
+    addAccount: addAccountStub,
   });
 
   return {
     sut,
     emailValidator: emailValidatorStub,
+    addAccount: addAccountStub,
   };
 };
 
@@ -184,5 +202,21 @@ describe("SignUp Controller", () => {
     expect(httpResponse.body).toEqual(
       new InvalidParamError("passwordConfirmation"),
     );
+  });
+
+  test("Should call AddAccount with correct values", () => {
+    const { sut, addAccount } = makeSut();
+    const addAccountSpy = vi.spyOn(addAccount, "add");
+
+    const name = faker.person.firstName();
+    const email = faker.internet.email();
+    const password = faker.internet.password();
+
+    const httpRequest = {
+      body: { name, email, password, passwordConfirmation: password },
+    };
+    sut.handle(httpRequest);
+
+    expect(addAccountSpy).toHaveBeenCalledWith({ name, email, password });
   });
 });
