@@ -1,3 +1,4 @@
+import { AddAccount } from "@/domain/usecases";
 import { InvalidParamError, MissingParamError } from "@/presentation/errors";
 import { badRequest, serverError } from "@/presentation/helpers";
 import {
@@ -9,6 +10,7 @@ import {
 
 type Dependencies = {
   emailValidator: EmailValidator;
+  addAccount: AddAccount;
 };
 
 export class SignUpController implements Controller {
@@ -30,7 +32,7 @@ export class SignUpController implements Controller {
         }
       }
 
-      const { email, password, passwordConfirmation } = httpRequest.body;
+      const { name, email, password, passwordConfirmation } = httpRequest.body;
 
       if (password !== passwordConfirmation) {
         return badRequest(new InvalidParamError("passwordConfirmation"));
@@ -38,6 +40,8 @@ export class SignUpController implements Controller {
 
       const isValid = this.deps.emailValidator.isValid(email);
       if (!isValid) return badRequest(new InvalidParamError("email"));
+
+      this.deps.addAccount.add({ name, email, password });
     } catch (error) {
       console.error(error);
       return serverError();
