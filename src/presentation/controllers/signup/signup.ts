@@ -6,6 +6,7 @@ import {
   EmailValidator,
   HttpRequest,
   HttpResponse,
+  HttpStatusCode,
 } from "@/presentation/protocols";
 
 type Dependencies = {
@@ -41,7 +42,12 @@ export class SignUpController implements Controller {
       const isValid = this.deps.emailValidator.isValid(email);
       if (!isValid) return badRequest(new InvalidParamError("email"));
 
-      this.deps.addAccount.add({ name, email, password });
+      const account = this.deps.addAccount.add({ name, email, password });
+
+      return {
+        statusCode: HttpStatusCode.ok,
+        body: account,
+      };
     } catch (error) {
       console.error(error);
       return serverError();
