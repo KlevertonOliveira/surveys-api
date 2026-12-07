@@ -1,27 +1,40 @@
-import { Encrypter } from "@/data/protocols";
+import { AddAccountRepository, Encrypter } from "@/data/protocols";
 import { mockAccount } from "@/tests/mocks";
 import { faker } from "@faker-js/faker";
 import { describe, expect, test, vi } from "vitest";
 import { DbAddAccount } from "./db-add-account";
+import { AddAccountParams } from "@/domain/usecases";
+import { AccountModel } from "@/domain/models";
+
+const mockHashedPassword = faker.internet.password();
 
 class EncrypterStub implements Encrypter {
   async encrypt(_value: string): Promise<string> {
-    return new Promise((resolve) => resolve(faker.internet.password()));
+    return new Promise((resolve) => resolve(mockHashedPassword));
+  }
+}
+
+class AddAccountRepositoryStub implements AddAccountRepository {
+  async add(_accountData: AddAccountParams): Promise<AccountModel> {
+    return mockAccount;
   }
 }
 
 type SutTypes = {
   sut: DbAddAccount;
   encrypter: Encrypter;
+  addAccountRepository: AddAccountRepository;
 };
 
 const makeSut = (): SutTypes => {
   const encrypter = new EncrypterStub();
-  const sut = new DbAddAccount({ encrypter });
+  const addAccountRepository = new AddAccountRepositoryStub();
+  const sut = new DbAddAccount({ encrypter, addAccountRepository });
 
   return {
     sut,
     encrypter,
+    addAccountRepository,
   };
 };
 
@@ -44,5 +57,17 @@ describe("DbAddAccount Usecase", () => {
     const promise = sut.add(mockAccount);
 
     await expect(promise).rejects.toThrow();
+  });
+
+  test("Should call AddAccountRepository with correct values", async () => {
+    const { sut, addAccountRepository } = makeSut();
+    const addAccountRepositorySpy = vi.spyOn(addAccountRepository, "add");
+
+    await sut.add(mockAccount);
+
+    expect(addAccountRepositorySpy).toHaveBeenCalledWith({
+      ...mockAccount,
+      password: mockHashedPassword,
+    });
   });
 });
