@@ -14,6 +14,10 @@ vi.mock("zod", () => ({
   },
 }));
 
+const makeSut = (): EmailValidatorAdapter => {
+  return new EmailValidatorAdapter();
+};
+
 describe("EmailValidatorAdapter", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -21,7 +25,7 @@ describe("EmailValidatorAdapter", () => {
 
   test("Should return false if validator returns false", () => {
     safeParseMock.mockReturnValue({ success: false });
-    const sut = new EmailValidatorAdapter();
+    const sut = makeSut();
 
     const result = sut.isValid(faker.internet.email());
 
@@ -30,7 +34,7 @@ describe("EmailValidatorAdapter", () => {
 
   test("Should return true if validator returns true", () => {
     safeParseMock.mockReturnValue({ success: true });
-    const sut = new EmailValidatorAdapter();
+    const sut = makeSut();
 
     const result = sut.isValid(faker.internet.email());
 
@@ -39,7 +43,7 @@ describe("EmailValidatorAdapter", () => {
 
   test("Should call validator with correct email", () => {
     safeParseMock.mockReturnValue({ success: faker.datatype.boolean() });
-    const sut = new EmailValidatorAdapter();
+    const sut = makeSut();
     const email = faker.internet.email();
 
     sut.isValid(email);
