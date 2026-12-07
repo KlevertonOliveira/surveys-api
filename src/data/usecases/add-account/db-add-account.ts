@@ -15,12 +15,11 @@ export class DbAddAccount implements AddAccount {
       accountData.password,
     );
 
-    await this.deps.addAccountRepository.add({
+    const account = await this.deps.addAccountRepository.add({
       ...accountData,
       password: hashedPassword,
     });
 
-    // @ts-ignore
-    return new Promise((resolve) => resolve(null));
+    return account;
   }
 }
