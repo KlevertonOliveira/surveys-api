@@ -34,4 +34,15 @@ describe("DbAddAccount Usecase", () => {
 
     expect(encrypterSpy).toHaveBeenCalledWith(mockAccount.password);
   });
+
+  test("Should throw if Encrypter throws", async () => {
+    const { sut, encrypter } = makeSut();
+    vi.spyOn(encrypter, "encrypt").mockRejectedValueOnce(() => {
+      throw new Error();
+    });
+
+    const promise = sut.add(mockAccount);
+
+    await expect(promise).rejects.toThrow();
+  });
 });
