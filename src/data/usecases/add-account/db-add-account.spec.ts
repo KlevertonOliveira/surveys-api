@@ -70,4 +70,15 @@ describe("DbAddAccount Usecase", () => {
       password: mockHashedPassword,
     });
   });
+
+  test("Should throw if AddAccountRepository throws", async () => {
+    const { sut, addAccountRepository } = makeSut();
+    vi.spyOn(addAccountRepository, "add").mockRejectedValueOnce(() => {
+      throw new Error();
+    });
+
+    const promise = sut.add(mockAccount);
+
+    await expect(promise).rejects.toThrow();
+  });
 });
