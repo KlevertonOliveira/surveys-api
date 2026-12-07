@@ -22,6 +22,7 @@ describe("EmailValidatorAdapter", () => {
   test("Should return false if validator returns false", () => {
     safeParseMock.mockReturnValue({ success: false });
     const sut = new EmailValidatorAdapter();
+
     const result = sut.isValid(faker.internet.email());
 
     expect(result).toBe(false);
@@ -30,7 +31,20 @@ describe("EmailValidatorAdapter", () => {
   test("Should return true if validator returns true", () => {
     safeParseMock.mockReturnValue({ success: true });
     const sut = new EmailValidatorAdapter();
+
     const result = sut.isValid(faker.internet.email());
+
     expect(result).toBe(true);
+  });
+
+  test("Should call validator with correct email", () => {
+    safeParseMock.mockReturnValue({ success: faker.datatype.boolean() });
+    const sut = new EmailValidatorAdapter();
+    const email = faker.internet.email();
+
+    sut.isValid(email);
+
+    expect(safeParseMock).toHaveBeenCalledOnce();
+    expect(safeParseMock).toHaveBeenCalledWith(email);
   });
 });
