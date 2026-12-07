@@ -10,12 +10,25 @@ class EncrypterStub implements Encrypter {
   }
 }
 
+type SutTypes = {
+  sut: DbAddAccount;
+  encrypter: Encrypter;
+};
+
+const makeSut = (): SutTypes => {
+  const encrypter = new EncrypterStub();
+  const sut = new DbAddAccount({ encrypter });
+
+  return {
+    sut,
+    encrypter,
+  };
+};
+
 describe("DbAddAccount Usecase", () => {
   test("Should call Encrypter with correct password", async () => {
-    const encrypter = new EncrypterStub();
+    const { sut, encrypter } = makeSut();
     const encrypterSpy = vi.spyOn(encrypter, "encrypt");
-
-    const sut = new DbAddAccount({ encrypter });
 
     await sut.add(mockAccount);
 
