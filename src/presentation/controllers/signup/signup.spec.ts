@@ -9,13 +9,7 @@ import { EmailValidator } from "@/presentation/protocols";
 import { AddAccount, AddAccountParams } from "@/domain/usecases";
 import { AccountModel } from "@/domain/models";
 import { faker } from "@faker-js/faker";
-
-const mockAccount = {
-  id: faker.string.uuid(),
-  name: faker.person.firstName(),
-  email: faker.internet.email(),
-  password: faker.internet.password(),
-};
+import { mockAccount } from "@/tests/mocks";
 
 type SutTypes = {
   sut: SignUpController;
