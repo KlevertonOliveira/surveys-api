@@ -16,7 +16,7 @@ class EncrypterStub implements Encrypter {
 
 class AddAccountRepositoryStub implements AddAccountRepository {
   async add(_accountData: AddAccountParams): Promise<AccountModel> {
-    return mockAccount;
+    return { ...mockAccount, password: mockHashedPassword };
   }
 }
 
@@ -86,5 +86,22 @@ describe("DbAddAccount Usecase", () => {
     const promise = sut.add(mockAccount);
 
     await expect(promise).rejects.toThrow();
+  });
+
+  test("Should return an account on success", async () => {
+    const { sut } = makeSut();
+
+    const addAccountParams = {
+      name: mockAccount.name,
+      email: mockAccount.email,
+      password: mockAccount.password,
+    };
+
+    const accountData = await sut.add(addAccountParams);
+
+    expect(accountData).toEqual({
+      ...mockAccount,
+      password: mockHashedPassword,
+    });
   });
 });
