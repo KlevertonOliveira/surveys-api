@@ -63,10 +63,16 @@ describe("DbAddAccount Usecase", () => {
     const { sut, addAccountRepository } = makeSut();
     const addAccountRepositorySpy = vi.spyOn(addAccountRepository, "add");
 
-    await sut.add(mockAccount);
+    const addAccountParams = {
+      name: mockAccount.name,
+      email: mockAccount.email,
+      password: mockAccount.password,
+    };
+
+    await sut.add(addAccountParams);
 
     expect(addAccountRepositorySpy).toHaveBeenCalledWith({
-      ...mockAccount,
+      ...addAccountParams,
       password: mockHashedPassword,
     });
   });
