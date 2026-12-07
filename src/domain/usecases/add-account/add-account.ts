@@ -7,5 +7,5 @@ export interface AddAccountParams {
 }
 
 export interface AddAccount {
-  add: (params: AddAccountParams) => AccountModel;
+  add: (params: AddAccountParams) => Promise<AccountModel>;
 }

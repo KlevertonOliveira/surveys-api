@@ -16,7 +16,7 @@ type Dependencies = {
 export class SignUpController implements Controller {
   constructor(private readonly deps: Dependencies) {}
 
-  handle(httpRequest: HttpRequest): HttpResponse {
+  async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
       const requiredFields = [
         "name",
@@ -40,7 +40,7 @@ export class SignUpController implements Controller {
       const isValid = this.deps.emailValidator.isValid(email);
       if (!isValid) return badRequest(new InvalidParamError("email"));
 
-      const account = this.deps.addAccount.add({ name, email, password });
+      const account = await this.deps.addAccount.add({ name, email, password });
 
       return ok(account);
     } catch (error) {
