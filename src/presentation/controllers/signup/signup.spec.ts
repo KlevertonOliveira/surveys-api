@@ -10,6 +10,13 @@ import { AddAccount, AddAccountParams } from "@/domain/usecases";
 import { AccountModel } from "@/domain/models";
 import { faker } from "@faker-js/faker";
 
+const mockAccount = {
+  id: faker.string.uuid(),
+  name: faker.person.firstName(),
+  email: faker.internet.email(),
+  password: faker.internet.password(),
+};
+
 type SutTypes = {
   sut: SignUpController;
   emailValidator: EmailValidator;
@@ -18,12 +25,7 @@ type SutTypes = {
 
 class AddAccountStub implements AddAccount {
   add(_account: AddAccountParams): AccountModel {
-    return {
-      id: faker.string.uuid(),
-      name: faker.person.firstName(),
-      email: faker.internet.email(),
-      password: faker.internet.password(),
-    };
+    return mockAccount;
   }
 }
 
@@ -241,5 +243,23 @@ describe("SignUp Controller", () => {
 
     expect(httpResponse.statusCode).toBe(500);
     expect(httpResponse.body).toEqual(new ServerError());
+  });
+
+  test("Should return 200 if valid data is provided", () => {
+    const { sut } = makeSut();
+
+    const httpRequest = {
+      body: {
+        name: mockAccount.name,
+        email: mockAccount.email,
+        password: mockAccount.password,
+        passwordConfirmation: mockAccount.password,
+      },
+    };
+
+    const httpResponse = sut.handle(httpRequest);
+
+    expect(httpResponse.statusCode).toBe(200);
+    expect(httpResponse.body).toEqual(mockAccount);
   });
 });
