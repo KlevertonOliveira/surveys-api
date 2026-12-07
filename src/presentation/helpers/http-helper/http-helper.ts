@@ -14,3 +14,10 @@ export const serverError = (): HttpResponse => {
     body: new ServerError(),
   };
 };
+
+export const ok = (data: unknown): HttpResponse => {
+  return {
+    statusCode: HttpStatusCode.ok,
+    body: data,
+  };
+};

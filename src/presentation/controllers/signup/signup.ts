@@ -1,12 +1,11 @@
 import { AddAccount } from "@/domain/usecases";
 import { InvalidParamError, MissingParamError } from "@/presentation/errors";
-import { badRequest, serverError } from "@/presentation/helpers";
+import { badRequest, ok, serverError } from "@/presentation/helpers";
 import {
   Controller,
   EmailValidator,
   HttpRequest,
   HttpResponse,
-  HttpStatusCode,
 } from "@/presentation/protocols";
 
 type Dependencies = {
@@ -17,7 +16,6 @@ type Dependencies = {
 export class SignUpController implements Controller {
   constructor(private readonly deps: Dependencies) {}
 
-  // @ts-ignore
   handle(httpRequest: HttpRequest): HttpResponse {
     try {
       const requiredFields = [
@@ -44,10 +42,7 @@ export class SignUpController implements Controller {
 
       const account = this.deps.addAccount.add({ name, email, password });
 
-      return {
-        statusCode: HttpStatusCode.ok,
-        body: account,
-      };
+      return ok(account);
     } catch (error) {
       console.error(error);
       return serverError();
