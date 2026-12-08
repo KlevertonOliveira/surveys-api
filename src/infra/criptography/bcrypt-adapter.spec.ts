@@ -17,12 +17,16 @@ vi.mock("bcrypt", () => ({
   },
 }));
 
+const makeSut = (salt = 10): BcryptAdapter => {
+  return new BcryptAdapter(salt);
+};
+
 describe("Bcrypt Adapter", () => {
   test("Should call bcrypt with correct values", async () => {
-    const salt = 10;
-    const sut = new BcryptAdapter(salt);
-
+    const salt = 20;
+    const sut = makeSut(salt);
     const value = faker.internet.password();
+
     await sut.encrypt(value);
 
     expect(hashMock).toHaveBeenCalledOnce();
@@ -30,9 +34,9 @@ describe("Bcrypt Adapter", () => {
   });
 
   test("Should return a hash on success", async () => {
-    const sut = new BcryptAdapter(10);
-
+    const sut = makeSut();
     const value = faker.internet.password();
+
     const hash = await sut.encrypt(value);
 
     expect(hash).toBe(mockHashedValue);
