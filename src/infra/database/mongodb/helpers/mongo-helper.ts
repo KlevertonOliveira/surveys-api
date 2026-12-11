@@ -18,10 +18,12 @@ export class MongoHelper {
   }
 
   static async disconnect(): Promise<void> {
-    if (this.client) {
-      await this.client.close();
-      this.client = undefined as unknown as MongoClient;
-    }
+    const client = this.client;
+
+    this.client = undefined;
+    this.database = undefined;
+
+    if (client) await client.close();
   }
 
   static getCollection<T extends Document>(name: string): Collection<T> {
