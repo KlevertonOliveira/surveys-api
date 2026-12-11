@@ -58,4 +58,10 @@ describe("MongoHelper", () => {
       );
     });
   });
+
+  describe("getDatabase()", () => {
+    test("Should throw if MongoDB is not connected", async () => {
+      expect(() => MongoHelper.getDatabase()).throws("MongoDB not connected");
+    });
+  });
 });
