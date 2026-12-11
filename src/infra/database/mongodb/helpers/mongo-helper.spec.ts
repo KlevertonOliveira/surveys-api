@@ -42,4 +42,12 @@ describe("MongoHelper", () => {
       await expect(MongoHelper.disconnect()).resolves.toBeUndefined();
     });
   });
+
+  describe("getCollection()", () => {
+    test("Should throw if MongoDB is not connected", async () => {
+      expect(() => MongoHelper.getCollection("")).throws(
+        "MongoDB not connected",
+      );
+    });
+  });
 });
