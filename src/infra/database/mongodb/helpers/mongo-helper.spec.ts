@@ -5,11 +5,14 @@ import { MongoHelper } from "./mongo-helper";
 
 describe("MongoHelper", () => {
   let connectSpy: ReturnType<typeof vi.spyOn>;
+  let closeSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     connectSpy = vi
       .spyOn(MongoClient.prototype, "connect")
       .mockResolvedValue({} as MongoClient);
+
+    closeSpy = vi.spyOn(MongoClient.prototype, "close").mockResolvedValue();
   });
 
   afterEach(async () => {
@@ -23,6 +26,16 @@ describe("MongoHelper", () => {
 
       expect(connectSpy).toHaveBeenCalledOnce();
       expect(MongoHelper.getDatabase().databaseName).toBe("test-database");
+    });
+  });
+
+  describe("disconnect()", () => {
+    it("should close the MongoDB connection", async () => {
+      await MongoHelper.connect("mongodb://localhost:27017", "test-database");
+
+      await MongoHelper.disconnect();
+
+      expect(closeSpy).toHaveBeenCalledOnce();
     });
   });
 });
