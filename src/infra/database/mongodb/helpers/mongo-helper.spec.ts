@@ -44,6 +44,14 @@ describe("MongoHelper", () => {
   });
 
   describe("getCollection()", () => {
+    test("Should return a collection when MongoDB is connected", async () => {
+      await MongoHelper.connect("mongodb://localhost:27017", "test-database");
+
+      const collection = MongoHelper.getCollection("account");
+
+      expect(collection.collectionName).toBe("account");
+    });
+
     test("Should throw if MongoDB is not connected", async () => {
       expect(() => MongoHelper.getCollection("")).throws(
         "MongoDB not connected",
