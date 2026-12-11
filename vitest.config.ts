@@ -16,6 +16,13 @@ export default defineConfig({
         test: {
           name: "integration",
           include: ["**/*.test.ts"],
+          setupFiles: [
+            "./src/tests/integration/setup/load-test-env.ts",
+            "./src/tests/integration/setup/mongodb-setup.ts",
+          ],
+          testTimeout: 10000,
+          hookTimeout: 30000,
+          fileParallelism: false,
         },
       },
     ],
