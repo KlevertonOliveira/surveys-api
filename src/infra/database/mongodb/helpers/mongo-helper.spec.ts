@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { MongoClient } from "mongodb";
 
 import { MongoHelper } from "./mongo-helper";
@@ -21,7 +21,7 @@ describe("MongoHelper", () => {
   });
 
   describe("connect()", () => {
-    it("should connect to MongoDB", async () => {
+    test("Should connect to MongoDB", async () => {
       await MongoHelper.connect("mongodb://localhost:27017", "test-database");
 
       expect(connectSpy).toHaveBeenCalledOnce();
@@ -30,12 +30,16 @@ describe("MongoHelper", () => {
   });
 
   describe("disconnect()", () => {
-    it("should close the MongoDB connection", async () => {
+    test("Should close the MongoDB connection", async () => {
       await MongoHelper.connect("mongodb://localhost:27017", "test-database");
 
       await MongoHelper.disconnect();
 
       expect(closeSpy).toHaveBeenCalledOnce();
+    });
+
+    test("Should not throw if MongoDB is not connected", async () => {
+      await expect(MongoHelper.disconnect()).resolves.toBeUndefined();
     });
   });
 });
