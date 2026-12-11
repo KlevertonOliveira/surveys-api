@@ -21,6 +21,16 @@ describe("MongoHelper", () => {
   });
 
   describe("connect()", () => {
+    test("Should call close and throw if a connection attempt fails", async () => {
+      connectSpy.mockRejectedValue(new Error("Connection failed"));
+
+      await expect(
+        MongoHelper.connect("mongodb://localhost:27017", "test-database"),
+      ).rejects.toThrow("Connection failed");
+
+      expect(closeSpy).toHaveBeenCalledOnce();
+    });
+
     test("Should connect to MongoDB", async () => {
       await MongoHelper.connect("mongodb://localhost:27017", "test-database");
 
@@ -44,18 +54,18 @@ describe("MongoHelper", () => {
   });
 
   describe("getCollection()", () => {
+    test("Should throw if MongoDB is not connected", async () => {
+      expect(() => MongoHelper.getCollection("")).throws(
+        "MongoDB not connected",
+      );
+    });
+
     test("Should return a collection when MongoDB is connected", async () => {
       await MongoHelper.connect("mongodb://localhost:27017", "test-database");
 
       const collection = MongoHelper.getCollection("account");
 
       expect(collection.collectionName).toBe("account");
-    });
-
-    test("Should throw if MongoDB is not connected", async () => {
-      expect(() => MongoHelper.getCollection("")).throws(
-        "MongoDB not connected",
-      );
     });
   });
 
