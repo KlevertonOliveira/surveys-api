@@ -1,8 +1,8 @@
 {
   "name": "surveys-api",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Surveys API - A NodeJs Rest API using TDD, Clean Architecture and Typescript",
+  "author": "Kleverton Oliveira",
   "scripts": {
     "dev": "tsx watch src/main/index.ts",
     "build": "tsc && tsc-alias",
