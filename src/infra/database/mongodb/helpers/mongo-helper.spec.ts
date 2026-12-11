@@ -63,5 +63,13 @@ describe("MongoHelper", () => {
     test("Should throw if MongoDB is not connected", async () => {
       expect(() => MongoHelper.getDatabase()).throws("MongoDB not connected");
     });
+
+    test("Should return the connected database when MongoDB is connected", async () => {
+      await MongoHelper.connect("mongodb://localhost:27017", "test-database");
+
+      const database = MongoHelper.getDatabase();
+
+      expect(database.databaseName).toBe("test-database");
+    });
   });
 });
