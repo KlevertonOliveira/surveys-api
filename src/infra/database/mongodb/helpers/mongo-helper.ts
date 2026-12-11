@@ -1,15 +1,20 @@
 import { Collection, Db, Document, MongoClient } from "mongodb";
 
 export class MongoHelper {
-  private static client: MongoClient;
-  private static database: Db;
+  private static client?: MongoClient;
+  private static database?: Db;
 
   static async connect(uri: string, databaseName: string): Promise<void> {
-    this.client = new MongoClient(uri);
+    const client = new MongoClient(uri);
+    try {
+      await client.connect();
 
-    await this.client.connect();
-
-    this.database = this.client.db(databaseName);
+      this.client = client;
+      this.database = client.db(databaseName);
+    } catch (error) {
+      await client.close();
+      throw error;
+    }
   }
 
   static async disconnect(): Promise<void> {
