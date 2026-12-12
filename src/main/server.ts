@@ -1,8 +1,7 @@
 import "dotenv/config";
-import express from "express";
 import { env } from "./config/env";
+import app from "@/main/config/app";
 
-const app = express();
 const PORT = env.port;
 
 app.listen(PORT, () => {
