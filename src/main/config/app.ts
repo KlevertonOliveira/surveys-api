@@ -1,7 +1,23 @@
 import express from "express";
 import setupMiddlewares from "@/main/config/middlewares";
+import { env } from "@/main/config/env";
 
-const app = express();
-setupMiddlewares(app);
+type Config = {
+  cors: {
+    origins: string[];
+  };
+};
 
-export default app;
+const makeApp = (
+  config: Config = {
+    cors: { origins: env.corsOrigins },
+  },
+) => {
+  const app = express();
+
+  setupMiddlewares(app, config);
+
+  return app;
+};
+
+export default makeApp;

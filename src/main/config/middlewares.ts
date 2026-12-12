@@ -1,6 +1,17 @@
 import { Express } from "express";
-import { bodyParser } from "../middlewares/body-parser/body-parser";
+import { bodyParser, corsMiddleware } from "@/main/middlewares";
 
-export default (app: Express): void => {
+type Config = {
+  cors: {
+    origins: string[];
+  };
+};
+
+export default (app: Express, config: Config): void => {
   app.use(bodyParser);
+  app.use(
+    corsMiddleware({
+      origins: config.cors.origins,
+    }),
+  );
 };
