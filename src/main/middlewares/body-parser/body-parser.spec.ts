@@ -1,10 +1,12 @@
 import { describe, test } from "vitest";
 import request from "supertest";
-import makeApp from "@/main/config/app";
+import express from "express";
+import { bodyParser } from "./body-parser";
 
 describe("Body Parser Middleware", () => {
   test("Should parse body as json", async () => {
-    const app = makeApp();
+    const app = express();
+    app.use(bodyParser);
 
     app.post("/test_body_parser", (req, res) => {
       res.send(req.body);
