@@ -2,6 +2,7 @@ import { describe, test } from "vitest";
 import request from "supertest";
 import makeApp from "@/main/config/app";
 import { faker } from "@faker-js/faker";
+import "@/tests/integration/setup/mongodb-setup";
 
 describe("Signup Routes", () => {
   test("Should return an account on success", async () => {
