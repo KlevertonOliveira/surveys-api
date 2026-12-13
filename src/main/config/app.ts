@@ -1,5 +1,6 @@
 import express from "express";
 import setupMiddlewares from "@/main/config/middlewares";
+import setupRoutes from "@/main/config/routes";
 import { env } from "@/main/config/env";
 
 type Config = {
@@ -16,6 +17,7 @@ const makeApp = (
   const app = express();
 
   setupMiddlewares(app, config);
+  setupRoutes(app);
 
   return app;
 };
