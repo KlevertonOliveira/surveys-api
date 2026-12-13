@@ -1,5 +1,5 @@
 import { Express } from "express";
-import { bodyParser, corsMiddleware } from "@/main/middlewares";
+import { bodyParser, corsMiddleware, contentType } from "@/main/middlewares";
 
 type Config = {
   cors: {
@@ -9,6 +9,7 @@ type Config = {
 
 export default (app: Express, config: Config): void => {
   app.use(bodyParser);
+  app.use(contentType);
   app.use(
     corsMiddleware({
       origins: config.cors.origins,
