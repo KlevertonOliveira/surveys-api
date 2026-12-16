@@ -1,1 +1,1 @@
-export * from "@/presentation/controllers/signup/signup";
+export * from "@/presentation/controllers/signup-controller/signup-controller";
