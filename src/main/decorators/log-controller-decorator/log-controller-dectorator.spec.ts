@@ -8,14 +8,14 @@ import {
 } from "@/presentation/protocols";
 import { faker } from "@faker-js/faker";
 
+const httpResponseMock: HttpResponse = {
+  statusCode: HttpStatusCode.ok,
+  body: { name: faker.person.firstName() },
+};
+
 class ControllerStub implements Controller {
   handle(_httpRequest: HttpRequest): Promise<HttpResponse> {
-    const httpResponse: HttpResponse = {
-      statusCode: HttpStatusCode.ok,
-      body: { name: faker.person.firstName() },
-    };
-
-    return Promise.resolve(httpResponse);
+    return Promise.resolve(httpResponseMock);
   }
 }
 
@@ -48,5 +48,19 @@ describe("LogControllerDecorator", () => {
     await sut.handle(httpRequest);
 
     expect(handleSpy).toHaveBeenCalledWith(httpRequest);
+  });
+
+  test("Should return the same result of the controller", async () => {
+    const { sut } = makeSut();
+
+    const httpRequest = {
+      body: {
+        data: faker.string.alphanumeric(),
+      },
+    };
+
+    const httpResponse = await sut.handle(httpRequest);
+
+    expect(httpResponse).toBe(httpResponseMock);
   });
 });
