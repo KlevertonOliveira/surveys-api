@@ -1,12 +1,12 @@
 import { AddAccount } from "@/domain/usecases";
-import { InvalidParamError, MissingParamError } from "@/presentation/errors";
-import { badRequest, ok, serverError } from "@/presentation/helpers";
+import { EmailValidator } from "@/data/protocols";
 import {
   Controller,
-  EmailValidator,
   HttpRequest,
   HttpResponse,
 } from "@/presentation/protocols";
+import { InvalidParamError, MissingParamError } from "@/presentation/errors";
+import { badRequest, ok, serverError } from "@/presentation/helpers";
 
 type Dependencies = {
   emailValidator: EmailValidator;

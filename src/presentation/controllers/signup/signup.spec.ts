@@ -5,7 +5,7 @@ import {
   MissingParamError,
   ServerError,
 } from "@/presentation/errors";
-import { EmailValidator } from "@/presentation/protocols";
+import { EmailValidator } from "@/data/protocols";
 import { AddAccount, AddAccountParams } from "@/domain/usecases";
 import { AccountModel } from "@/domain/models";
 import { faker } from "@faker-js/faker";

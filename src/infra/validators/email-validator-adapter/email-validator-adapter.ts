@@ -1,4 +1,4 @@
-import { EmailValidator } from "@/presentation/protocols";
+import { EmailValidator } from "@/data/protocols";
 import { z } from "zod";
 
 export class EmailValidatorAdapter implements EmailValidator {
