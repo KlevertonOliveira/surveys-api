@@ -43,8 +43,7 @@ export class SignUpController implements Controller {
       const account = await this.deps.addAccount.add({ name, email, password });
 
       return ok(account);
-    } catch (error) {
-      console.error(error);
+    } catch {
       return serverError();
     }
   }
