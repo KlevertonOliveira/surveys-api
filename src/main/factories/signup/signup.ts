@@ -1,6 +1,9 @@
 import { DbAddAccount } from "@/data/usecases";
 import { BcryptAdapter } from "@/infra/criptography";
-import { MongoAddAccountRepository } from "@/infra/database/mongodb/repositories";
+import {
+  MongoAddAccountRepository,
+  MongoLogErrorRepository,
+} from "@/infra/database/mongodb/repositories";
 import { EmailValidatorAdapter } from "@/infra/validators";
 import { LogControllerDecorator } from "@/main/decorators";
 import { SignUpController } from "@/presentation/controllers";
@@ -21,5 +24,10 @@ export const makeSignUpController = (): Controller => {
     emailValidator,
   });
 
-  return new LogControllerDecorator(signUpController);
+  const logErrorRepository = new MongoLogErrorRepository();
+
+  return new LogControllerDecorator({
+    controller: signUpController,
+    logErrorRepository,
+  });
 };
