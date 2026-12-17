@@ -7,6 +7,8 @@ import {
   HttpStatusCode,
 } from "@/presentation/protocols";
 import { faker } from "@faker-js/faker";
+import { LogErrorRepository } from "@/data/protocols";
+import { serverError } from "@/presentation/helpers";
 
 const httpResponseMock: HttpResponse = {
   statusCode: HttpStatusCode.ok,
@@ -19,18 +21,27 @@ class ControllerStub implements Controller {
   }
 }
 
+class LogErrorRepositoryStub implements LogErrorRepository {
+  async logError(_error: string): Promise<void> {
+    return Promise.resolve();
+  }
+}
+
 type SutTypes = {
   controller: ControllerStub;
   sut: LogControllerDecorator;
+  logErrorRepository: LogErrorRepository;
 };
 
 const makeSut = (): SutTypes => {
   const controller = new ControllerStub();
-  const sut = new LogControllerDecorator(controller);
+  const logErrorRepository = new LogErrorRepositoryStub();
+  const sut = new LogControllerDecorator({ controller, logErrorRepository });
 
   return {
-    controller,
     sut,
+    controller,
+    logErrorRepository,
   };
 };
 
@@ -62,5 +73,21 @@ describe("LogControllerDecorator", () => {
     const httpResponse = await sut.handle(httpRequest);
 
     expect(httpResponse).toBe(httpResponseMock);
+  });
+
+  test("Should call LogErrorRepository with correct error if controller returns a server error", async () => {
+    const { sut, controller, logErrorRepository } = makeSut();
+
+    const fakeError = new Error();
+    const fakeErrorStack = faker.word.words();
+    fakeError.stack = fakeErrorStack;
+
+    const logSpy = vi.spyOn(logErrorRepository, "logError");
+    vi.spyOn(controller, "handle").mockResolvedValue(serverError(fakeError));
+
+    await sut.handle({ body: { data: faker.string.alphanumeric() } });
+
+    expect(logSpy).toHaveBeenCalledOnce();
+    expect(logSpy).toHaveBeenCalledWith(fakeErrorStack);
   });
 });
