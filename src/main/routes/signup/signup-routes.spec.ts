@@ -16,7 +16,7 @@ describe("Signup Routes", () => {
         name: faker.person.fullName(),
         email: faker.internet.email(),
         password,
-        passwordConfirmation: password,
+        confirmPassword: password,
       })
       .expect(200);
   });

@@ -18,12 +18,7 @@ export class SignUpController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const requiredFields = [
-        "name",
-        "email",
-        "password",
-        "passwordConfirmation",
-      ];
+      const requiredFields = ["name", "email", "password", "confirmPassword"];
 
       for (const field of requiredFields) {
         if (!httpRequest.body[field]) {
@@ -31,10 +26,10 @@ export class SignUpController implements Controller {
         }
       }
 
-      const { name, email, password, passwordConfirmation } = httpRequest.body;
+      const { name, email, password, confirmPassword } = httpRequest.body;
 
-      if (password !== passwordConfirmation) {
-        return badRequest(new InvalidParamError("passwordConfirmation"));
+      if (password !== confirmPassword) {
+        return badRequest(new InvalidParamError("confirmPassword"));
       }
 
       const isValid = this.deps.emailValidator.isValid(email);

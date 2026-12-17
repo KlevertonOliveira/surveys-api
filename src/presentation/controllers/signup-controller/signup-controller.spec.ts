@@ -54,7 +54,7 @@ describe("SignUp Controller", () => {
       body: {
         email: faker.internet.email(),
         password,
-        passwordConfirmation: password,
+        confirmPassword: password,
       },
     };
 
@@ -72,7 +72,7 @@ describe("SignUp Controller", () => {
       body: {
         name: faker.person.firstName(),
         password,
-        passwordConfirmation: password,
+        confirmPassword: password,
       },
     };
 
@@ -89,7 +89,7 @@ describe("SignUp Controller", () => {
       body: {
         name: faker.person.firstName(),
         email: faker.internet.email(),
-        passwordConfirmation: faker.internet.password(),
+        confirmPassword: faker.internet.password(),
       },
     };
 
@@ -113,9 +113,7 @@ describe("SignUp Controller", () => {
     const httpResponse = await sut.handle(httpRequest);
 
     expect(httpResponse.statusCode).toBe(400);
-    expect(httpResponse.body).toEqual(
-      new MissingParamError("passwordConfirmation"),
-    );
+    expect(httpResponse.body).toEqual(new MissingParamError("confirmPassword"));
   });
 
   test("Should return 400 if an invalid email is provided", async () => {
@@ -128,7 +126,7 @@ describe("SignUp Controller", () => {
         name: faker.person.firstName(),
         email: faker.internet.email(),
         password,
-        passwordConfirmation: password,
+        confirmPassword: password,
       },
     };
 
@@ -149,7 +147,7 @@ describe("SignUp Controller", () => {
         name: faker.person.firstName(),
         email,
         password,
-        passwordConfirmation: password,
+        confirmPassword: password,
       },
     };
 
@@ -170,7 +168,7 @@ describe("SignUp Controller", () => {
         name: faker.person.firstName(),
         email: faker.internet.email(),
         password,
-        passwordConfirmation: password,
+        confirmPassword: password,
       },
     };
 
@@ -188,16 +186,14 @@ describe("SignUp Controller", () => {
         name: faker.person.firstName(),
         email: faker.internet.email(),
         password: "any_password",
-        passwordConfirmation: "invalid_password",
+        confirmPassword: "invalid_password",
       },
     };
 
     const httpResponse = await sut.handle(httpRequest);
 
     expect(httpResponse.statusCode).toBe(400);
-    expect(httpResponse.body).toEqual(
-      new InvalidParamError("passwordConfirmation"),
-    );
+    expect(httpResponse.body).toEqual(new InvalidParamError("confirmPassword"));
   });
 
   test("Should call AddAccount with correct values", () => {
@@ -209,7 +205,7 @@ describe("SignUp Controller", () => {
     const password = faker.internet.password();
 
     const httpRequest = {
-      body: { name, email, password, passwordConfirmation: password },
+      body: { name, email, password, confirmPassword: password },
     };
     sut.handle(httpRequest);
 
@@ -229,7 +225,7 @@ describe("SignUp Controller", () => {
         name: faker.person.firstName(),
         email: faker.internet.email(),
         password,
-        passwordConfirmation: password,
+        confirmPassword: password,
       },
     };
 
@@ -247,7 +243,7 @@ describe("SignUp Controller", () => {
         name: mockAccount.name,
         email: mockAccount.email,
         password: mockAccount.password,
-        passwordConfirmation: mockAccount.password,
+        confirmPassword: mockAccount.password,
       },
     };
 
