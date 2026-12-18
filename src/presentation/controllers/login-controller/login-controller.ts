@@ -1,3 +1,4 @@
+import { EmailValidator } from "@/data/protocols";
 import { MissingParamError } from "@/presentation/errors";
 import { badRequest } from "@/presentation/helpers";
 import {
@@ -6,12 +7,27 @@ import {
   HttpResponse,
 } from "@/presentation/protocols";
 
+type Dependencies = {
+  emailValidator: EmailValidator;
+};
+
 export class LoginController implements Controller {
+  constructor(private readonly deps: Dependencies) {}
+
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     if (!httpRequest.body.email) {
       return badRequest(new MissingParamError("email"));
     }
 
-    return badRequest(new MissingParamError("password"));
+    if (!httpRequest.body.password) {
+      return badRequest(new MissingParamError("password"));
+    }
+
+    const { email } = httpRequest.body;
+
+    this.deps.emailValidator.isValid(email);
+
+    // @ts-ignore
+    return null;
   }
 }
