@@ -1,4 +1,5 @@
 import { EmailValidator } from "@/data/protocols";
+import { Authentication } from "@/domain/usecases";
 import { InvalidParamError, MissingParamError } from "@/presentation/errors";
 import { badRequest, serverError } from "@/presentation/helpers";
 import {
@@ -9,6 +10,7 @@ import {
 
 type Dependencies = {
   emailValidator: EmailValidator;
+  authentication: Authentication;
 };
 
 export class LoginController implements Controller {
@@ -24,6 +26,8 @@ export class LoginController implements Controller {
       const isEmailValid = this.deps.emailValidator.isValid(email);
 
       if (!isEmailValid) return badRequest(new InvalidParamError("email"));
+
+      await this.deps.authentication.auth(email, password);
 
       // @ts-ignore
       return null;
