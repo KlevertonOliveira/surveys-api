@@ -1,12 +1,17 @@
-import { EmailValidator } from "@/data/protocols";
 import { Authentication } from "@/domain/usecases";
-import { InvalidParamError, MissingParamError } from "@/presentation/errors";
-import { badRequest, serverError, unauthorized } from "@/presentation/helpers";
+import { EmailValidator } from "@/data/protocols";
 import {
   Controller,
   HttpRequest,
   HttpResponse,
 } from "@/presentation/protocols";
+import { InvalidParamError, MissingParamError } from "@/presentation/errors";
+import {
+  badRequest,
+  ok,
+  serverError,
+  unauthorized,
+} from "@/presentation/helpers";
 
 type Dependencies = {
   emailValidator: EmailValidator;
@@ -30,8 +35,7 @@ export class LoginController implements Controller {
       const accessToken = await this.deps.authentication.auth(email, password);
       if (!accessToken) return unauthorized();
 
-      // @ts-ignore
-      return null;
+      return ok({ accessToken });
     } catch (error) {
       return serverError(new Error(String(error)));
     }
