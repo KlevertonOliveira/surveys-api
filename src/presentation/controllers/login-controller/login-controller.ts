@@ -1,5 +1,5 @@
 import { EmailValidator } from "@/data/protocols";
-import { MissingParamError } from "@/presentation/errors";
+import { InvalidParamError, MissingParamError } from "@/presentation/errors";
 import { badRequest } from "@/presentation/helpers";
 import {
   Controller,
@@ -25,7 +25,9 @@ export class LoginController implements Controller {
 
     const { email } = httpRequest.body;
 
-    this.deps.emailValidator.isValid(email);
+    if (!this.deps.emailValidator.isValid(email)) {
+      return badRequest(new InvalidParamError("email"));
+    }
 
     // @ts-ignore
     return null;
