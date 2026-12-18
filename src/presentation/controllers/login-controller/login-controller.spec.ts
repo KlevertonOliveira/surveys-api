@@ -2,7 +2,12 @@ import { InvalidParamError, MissingParamError } from "@/presentation/errors";
 import { faker } from "@faker-js/faker";
 import { describe, expect, test, vi } from "vitest";
 import { LoginController } from "./login-controller";
-import { badRequest, serverError, unauthorized } from "@/presentation/helpers";
+import {
+  badRequest,
+  ok,
+  serverError,
+  unauthorized,
+} from "@/presentation/helpers";
 import { EmailValidator } from "@/data/protocols";
 import { HttpRequest } from "@/presentation/protocols";
 import { Authentication } from "@/domain/usecases";
@@ -130,5 +135,16 @@ describe("Login Controller", () => {
     const httpResponse = await sut.handle(makeValidHttpRequest());
 
     expect(httpResponse).toEqual(serverError(new Error()));
+  });
+
+  test("Should return 200 if valid credentials are provided", async () => {
+    const { sut, authentication } = makeSut();
+
+    const accessToken = faker.string.alphanumeric();
+    vi.spyOn(authentication, "auth").mockResolvedValue(accessToken);
+
+    const httpResponse = await sut.handle(makeValidHttpRequest());
+
+    expect(httpResponse).toEqual(ok({ accessToken }));
   });
 });
