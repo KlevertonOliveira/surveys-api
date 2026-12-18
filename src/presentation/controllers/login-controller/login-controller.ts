@@ -15,19 +15,14 @@ export class LoginController implements Controller {
   constructor(private readonly deps: Dependencies) {}
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
-    if (!httpRequest.body.email) {
-      return badRequest(new MissingParamError("email"));
-    }
+    const { email, password } = httpRequest.body;
 
-    if (!httpRequest.body.password) {
-      return badRequest(new MissingParamError("password"));
-    }
+    if (!email) return badRequest(new MissingParamError("email"));
+    if (!password) return badRequest(new MissingParamError("password"));
 
-    const { email } = httpRequest.body;
+    const isEmailValid = this.deps.emailValidator.isValid(email);
 
-    if (!this.deps.emailValidator.isValid(email)) {
-      return badRequest(new InvalidParamError("email"));
-    }
+    if (!isEmailValid) return badRequest(new InvalidParamError("email"));
 
     // @ts-ignore
     return null;

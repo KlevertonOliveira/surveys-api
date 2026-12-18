@@ -4,6 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { LoginController } from "./login-controller";
 import { badRequest } from "@/presentation/helpers";
 import { EmailValidator } from "@/data/protocols";
+import { HttpRequest } from "@/presentation/protocols";
 
 type SutTypes = {
   sut: LoginController;
@@ -15,6 +16,16 @@ class EmailValidatorStub implements EmailValidator {
     return true;
   }
 }
+
+const makeValidHttpRequest = ({
+  email = faker.internet.email(),
+  password = faker.internet.password(),
+}: {
+  email?: string;
+  password?: string;
+} = {}): HttpRequest => ({
+  body: { email, password },
+});
 
 const makeSut = (): SutTypes => {
   const emailValidator = new EmailValidatorStub();
@@ -55,14 +66,7 @@ describe("Login Controller", () => {
     const isValidSpy = vi.spyOn(emailValidator, "isValid");
 
     const email = faker.internet.email();
-    const httpRequest = {
-      body: {
-        email,
-        password: faker.internet.password(),
-      },
-    };
-
-    await sut.handle(httpRequest);
+    await sut.handle(makeValidHttpRequest({ email }));
 
     expect(isValidSpy).toHaveBeenCalledWith(email);
   });
@@ -71,14 +75,7 @@ describe("Login Controller", () => {
     const { sut, emailValidator } = makeSut();
     vi.spyOn(emailValidator, "isValid").mockReturnValue(false);
 
-    const httpRequest = {
-      body: {
-        email: faker.internet.email(),
-        password: faker.internet.password(),
-      },
-    };
-
-    const httpResponse = await sut.handle(httpRequest);
+    const httpResponse = await sut.handle(makeValidHttpRequest());
 
     expect(httpResponse).toEqual(badRequest(new InvalidParamError("email")));
   });
