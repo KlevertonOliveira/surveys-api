@@ -1,10 +1,17 @@
-import { ServerError } from "@/presentation/errors";
+import { ServerError, UnauthorizedError } from "@/presentation/errors";
 import { HttpResponse, HttpStatusCode } from "@/presentation/protocols";
 
 export const badRequest = (error: Error): HttpResponse => {
   return {
     statusCode: HttpStatusCode.badRequest,
     body: error,
+  };
+};
+
+export const unauthorized = (): HttpResponse => {
+  return {
+    statusCode: HttpStatusCode.unauthorized,
+    body: new UnauthorizedError(),
   };
 };
 

@@ -1,7 +1,7 @@
 import { EmailValidator } from "@/data/protocols";
 import { Authentication } from "@/domain/usecases";
 import { InvalidParamError, MissingParamError } from "@/presentation/errors";
-import { badRequest, serverError } from "@/presentation/helpers";
+import { badRequest, serverError, unauthorized } from "@/presentation/helpers";
 import {
   Controller,
   HttpRequest,
@@ -27,7 +27,8 @@ export class LoginController implements Controller {
 
       if (!isEmailValid) return badRequest(new InvalidParamError("email"));
 
-      await this.deps.authentication.auth(email, password);
+      const accessToken = await this.deps.authentication.auth(email, password);
+      if (!accessToken) return unauthorized();
 
       // @ts-ignore
       return null;
