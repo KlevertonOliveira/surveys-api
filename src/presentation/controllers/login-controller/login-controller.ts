@@ -1,6 +1,6 @@
 import { EmailValidator } from "@/data/protocols";
 import { InvalidParamError, MissingParamError } from "@/presentation/errors";
-import { badRequest } from "@/presentation/helpers";
+import { badRequest, serverError } from "@/presentation/helpers";
 import {
   Controller,
   HttpRequest,
@@ -15,16 +15,20 @@ export class LoginController implements Controller {
   constructor(private readonly deps: Dependencies) {}
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
-    const { email, password } = httpRequest.body;
+    try {
+      const { email, password } = httpRequest.body;
 
-    if (!email) return badRequest(new MissingParamError("email"));
-    if (!password) return badRequest(new MissingParamError("password"));
+      if (!email) return badRequest(new MissingParamError("email"));
+      if (!password) return badRequest(new MissingParamError("password"));
 
-    const isEmailValid = this.deps.emailValidator.isValid(email);
+      const isEmailValid = this.deps.emailValidator.isValid(email);
 
-    if (!isEmailValid) return badRequest(new InvalidParamError("email"));
+      if (!isEmailValid) return badRequest(new InvalidParamError("email"));
 
-    // @ts-ignore
-    return null;
+      // @ts-ignore
+      return null;
+    } catch (error) {
+      return serverError(new Error(String(error)));
+    }
   }
 }
