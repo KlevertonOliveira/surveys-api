@@ -120,4 +120,15 @@ describe("Login Controller", () => {
 
     expect(httpResponse).toEqual(unauthorized());
   });
+
+  test("Should return 500 if Authentication throws", async () => {
+    const { sut, authentication } = makeSut();
+    vi.spyOn(authentication, "auth").mockImplementation(() => {
+      throw new Error();
+    });
+
+    const httpResponse = await sut.handle(makeValidHttpRequest());
+
+    expect(httpResponse).toEqual(serverError(new Error()));
+  });
 });
