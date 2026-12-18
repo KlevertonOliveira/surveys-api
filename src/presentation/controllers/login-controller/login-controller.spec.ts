@@ -5,17 +5,33 @@ import { LoginController } from "./login-controller";
 import { badRequest, serverError } from "@/presentation/helpers";
 import { EmailValidator } from "@/data/protocols";
 import { HttpRequest } from "@/presentation/protocols";
-
-type SutTypes = {
-  sut: LoginController;
-  emailValidator: EmailValidator;
-};
+import { Authentication } from "@/domain/usecases";
 
 class EmailValidatorStub implements EmailValidator {
   isValid(_email: string): boolean {
     return true;
   }
 }
+
+class AuthenticationStub implements Authentication {
+  async auth(_email: string, _password: string): Promise<string> {
+    return faker.string.alphanumeric();
+  }
+}
+
+type SutTypes = {
+  sut: LoginController;
+  emailValidator: EmailValidator;
+  authentication: AuthenticationStub;
+};
+
+const makeSut = (): SutTypes => {
+  const emailValidator = new EmailValidatorStub();
+  const authentication = new AuthenticationStub();
+  const sut = new LoginController({ emailValidator, authentication });
+
+  return { sut, emailValidator, authentication };
+};
 
 const makeValidHttpRequest = ({
   email = faker.internet.email(),
@@ -26,13 +42,6 @@ const makeValidHttpRequest = ({
 } = {}): HttpRequest => ({
   body: { email, password },
 });
-
-const makeSut = (): SutTypes => {
-  const emailValidator = new EmailValidatorStub();
-  const sut = new LoginController({ emailValidator });
-
-  return { sut, emailValidator };
-};
 
 describe("Login Controller", () => {
   test("Should return 400 if no email is provided", async () => {
@@ -89,5 +98,17 @@ describe("Login Controller", () => {
     const httpResponse = await sut.handle(makeValidHttpRequest());
 
     expect(httpResponse).toEqual(serverError(new Error()));
+  });
+
+  test("Should call Authentication with correct values", async () => {
+    const { sut, authentication } = makeSut();
+    const authSpy = vi.spyOn(authentication, "auth");
+
+    const email = faker.internet.email();
+    const password = faker.internet.password();
+
+    await sut.handle(makeValidHttpRequest({ email, password }));
+
+    expect(authSpy).toHaveBeenCalledWith(email, password);
   });
 });
