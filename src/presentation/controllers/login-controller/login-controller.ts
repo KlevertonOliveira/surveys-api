@@ -7,7 +7,11 @@ import {
 } from "@/presentation/protocols";
 
 export class LoginController implements Controller {
-  async handle(_httpRequest: HttpRequest): Promise<HttpResponse> {
-    return badRequest(new MissingParamError("email"));
+  async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
+    if (!httpRequest.body.email) {
+      return badRequest(new MissingParamError("email"));
+    }
+
+    return badRequest(new MissingParamError("password"));
   }
 }
