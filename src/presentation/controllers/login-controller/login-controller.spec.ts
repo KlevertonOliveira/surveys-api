@@ -1,16 +1,26 @@
 import { MissingParamError } from "@/presentation/errors";
 import { faker } from "@faker-js/faker";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { LoginController } from "./login-controller";
 import { badRequest } from "@/presentation/helpers";
+import { EmailValidator } from "@/data/protocols";
 
 type SutTypes = {
   sut: LoginController;
+  emailValidator: EmailValidator;
 };
 
+class EmailValidatorStub implements EmailValidator {
+  isValid(_email: string): boolean {
+    return true;
+  }
+}
+
 const makeSut = (): SutTypes => {
-  const sut = new LoginController();
-  return { sut };
+  const emailValidator = new EmailValidatorStub();
+  const sut = new LoginController({ emailValidator });
+
+  return { sut, emailValidator };
 };
 
 describe("Login Controller", () => {
@@ -38,5 +48,22 @@ describe("Login Controller", () => {
 
     const httpResponse = await sut.handle(httpRequest);
     expect(httpResponse).toEqual(badRequest(new MissingParamError("password")));
+  });
+
+  test("Should call EmailValidator with correct email", async () => {
+    const { sut, emailValidator } = makeSut();
+    const isValidSpy = vi.spyOn(emailValidator, "isValid");
+
+    const email = faker.internet.email();
+    const httpRequest = {
+      body: {
+        email,
+        password: faker.internet.password(),
+      },
+    };
+
+    await sut.handle(httpRequest);
+
+    expect(isValidSpy).toHaveBeenCalledWith(email);
   });
 });
