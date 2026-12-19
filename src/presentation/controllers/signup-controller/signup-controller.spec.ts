@@ -8,14 +8,9 @@ import {
 import { EmailValidator } from "@/data/protocols";
 import { AddAccount, AddAccountParams } from "@/domain/usecases";
 import { AccountModel } from "@/domain/models";
-import { faker } from "@faker-js/faker";
 import { mockAccount } from "@/tests/mocks";
-
-type SutTypes = {
-  sut: SignUpController;
-  emailValidator: EmailValidator;
-  addAccount: AddAccount;
-};
+import { Validation } from "@/presentation/helpers/validation/protocols";
+import { faker } from "@faker-js/faker";
 
 class AddAccountStub implements AddAccount {
   async add(_account: AddAccountParams): Promise<AccountModel> {
@@ -29,19 +24,35 @@ class EmailValidatorStub implements EmailValidator {
   }
 }
 
+class ValidationStub implements Validation {
+  validate(_input: unknown): Error | null {
+    return null;
+  }
+}
+
+type SutTypes = {
+  sut: SignUpController;
+  emailValidator: EmailValidator;
+  addAccount: AddAccount;
+  validation: Validation;
+};
+
 const makeSut = (): SutTypes => {
-  const emailValidatorStub = new EmailValidatorStub();
-  const addAccountStub = new AddAccountStub();
+  const emailValidator = new EmailValidatorStub();
+  const addAccount = new AddAccountStub();
+  const validation = new ValidationStub();
 
   const sut = new SignUpController({
-    emailValidator: emailValidatorStub,
-    addAccount: addAccountStub,
+    emailValidator,
+    addAccount,
+    validation,
   });
 
   return {
     sut,
-    emailValidator: emailValidatorStub,
-    addAccount: addAccountStub,
+    emailValidator,
+    addAccount,
+    validation,
   };
 };
 
@@ -233,6 +244,26 @@ describe("SignUp Controller", () => {
 
     expect(httpResponse.statusCode).toBe(500);
     expect(httpResponse.body).toEqual(new ServerError());
+  });
+
+  test("Should call Validation with correct values", async () => {
+    const { sut, validation } = makeSut();
+
+    const validateSpy = vi.spyOn(validation, "validate");
+
+    const password = faker.internet.password();
+    const httpRequest = {
+      body: {
+        name: faker.person.firstName(),
+        email: faker.internet.email(),
+        password,
+        confirmPassword: password,
+      },
+    };
+
+    await sut.handle(httpRequest);
+
+    expect(validateSpy).toHaveBeenCalledWith(httpRequest.body);
   });
 
   test("Should return 200 if valid data is provided", async () => {
