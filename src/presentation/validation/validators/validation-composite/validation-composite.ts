@@ -1,4 +1,4 @@
-import { Validation } from "../../protocols";
+import { Validation } from "@/presentation/validation/protocols";
 
 export class ValidationComposite implements Validation {
   private constructor(private readonly validators: Validation[]) {}

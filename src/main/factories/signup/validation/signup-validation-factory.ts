@@ -1,9 +1,9 @@
-import { Validation } from "@/presentation/helpers/validation/protocols";
+import { Validation } from "@/presentation/validation/protocols";
 import {
   CompareFieldsValidation,
   RequiredFieldValidation,
   ValidationComposite,
-} from "@/presentation/helpers/validation/validators";
+} from "@/presentation/validation/validators";
 
 export const makeSignUpValidation = (): ValidationComposite => {
   const validations: Validation[] = [];

@@ -1,5 +1,5 @@
 import { InvalidParamError } from "@/presentation/errors";
-import { Validation } from "@/presentation/helpers/validation/protocols";
+import { Validation } from "@/presentation/validation/protocols";
 
 export class CompareFieldsValidation implements Validation {
   constructor(

@@ -12,8 +12,8 @@ const makeSut = (
 
 describe("CompareFieldsValidation", () => {
   test("Should return error if comparison result is invalid", () => {
-    const field = faker.database.column();
-    const fieldToCompare = faker.database.column();
+    const field = faker.word.words(1);
+    const fieldToCompare = faker.word.words(2);
 
     const sut = makeSut(field, fieldToCompare);
 
@@ -26,8 +26,8 @@ describe("CompareFieldsValidation", () => {
   });
 
   test("Should return null if comparison result is valid", () => {
-    const field = faker.database.column();
-    const fieldToCompare = faker.database.column();
+    const field = faker.word.words(1);
+    const fieldToCompare = faker.word.words(2);
 
     const sut = makeSut(field, fieldToCompare);
 

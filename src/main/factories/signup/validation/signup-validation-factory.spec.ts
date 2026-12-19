@@ -1,12 +1,10 @@
-import { describe, test, expect, vi } from "vitest";
+import { describe, test, expect } from "vitest";
 import {
   CompareFieldsValidation,
   RequiredFieldValidation,
   ValidationComposite,
-} from "@/presentation/helpers/validation/validators";
+} from "@/presentation/validation/validators";
 import { makeSignUpValidation } from "./signup-validation-factory";
-
-vi.mock("@/presentation/helpers/validation/validators/validation-composite");
 
 describe("SignUpValidation Factory", () => {
   test("Should make ValidationComposite with correct validations", () => {

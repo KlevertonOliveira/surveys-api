@@ -8,7 +8,7 @@ import {
   MissingParamError,
   ServerError,
 } from "@/presentation/errors";
-import { Validation } from "@/presentation/helpers/validation/protocols";
+import { Validation } from "@/presentation/validation/protocols";
 import { badRequest, ok, serverError } from "@/presentation/helpers";
 import { HttpRequest } from "@/presentation/protocols";
 import { mockAccount } from "@/tests/mocks";

@@ -7,7 +7,7 @@ import {
 } from "@/presentation/protocols";
 import { InvalidParamError } from "@/presentation/errors";
 import { badRequest, ok, serverError } from "@/presentation/helpers";
-import { Validation } from "@/presentation/helpers/validation/protocols";
+import { Validation } from "@/presentation/validation/protocols";
 
 type Dependencies = {
   emailValidator: EmailValidator;

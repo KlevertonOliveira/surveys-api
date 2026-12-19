@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { ValidationComposite } from "./validation-composite";
-import { Validation } from "@/presentation/helpers/validation/protocols";
+import { Validation } from "@/presentation/validation/protocols";
 import { faker } from "@faker-js/faker";
 
 export class ValidationSpy implements Validation {
