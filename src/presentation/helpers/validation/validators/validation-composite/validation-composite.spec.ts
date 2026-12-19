@@ -42,4 +42,12 @@ describe("ValidationComposite", () => {
     const error = sut.validate({ [fieldName]: faker.lorem.word() });
     expect(error?.message).toBe(firstErrorMessage);
   });
+
+  test("Should return null if all validations succeed", () => {
+    const fieldName = faker.database.column();
+    const { sut } = makeSut({ fieldName });
+
+    const error = sut.validate({ [fieldName]: faker.lorem.word() });
+    expect(error).toBeNull();
+  });
 });
