@@ -1,1 +1,1 @@
-export * from "./signup/signup";
+export * from "./signup/signup-factory";
