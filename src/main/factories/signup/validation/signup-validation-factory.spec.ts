@@ -1,5 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 import {
+  CompareFieldsValidation,
   RequiredFieldValidation,
   ValidationComposite,
 } from "@/presentation/helpers/validation/validators";
@@ -17,6 +18,7 @@ describe("SignUpValidation Factory", () => {
         new RequiredFieldValidation("email"),
         new RequiredFieldValidation("password"),
         new RequiredFieldValidation("confirmPassword"),
+        new CompareFieldsValidation("password", "confirmPassword"),
       ]),
     );
   });

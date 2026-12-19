@@ -24,11 +24,7 @@ export class SignUpController implements Controller {
 
       if (validationError) return badRequest(validationError);
 
-      const { name, email, password, confirmPassword } = httpRequest.body;
-
-      if (password !== confirmPassword) {
-        return badRequest(new InvalidParamError("confirmPassword"));
-      }
+      const { name, email, password } = httpRequest.body;
 
       const isValid = this.deps.emailValidator.isValid(email);
       if (!isValid) return badRequest(new InvalidParamError("email"));

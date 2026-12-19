@@ -78,6 +78,28 @@ const makeValidHttpRequest = ({
 });
 
 describe("SignUp Controller", () => {
+  test("Should call Validation with correct values", async () => {
+    const { sut, validation } = makeSut();
+
+    const validateSpy = vi.spyOn(validation, "validate");
+
+    const httpRequest = makeValidHttpRequest();
+    await sut.handle(httpRequest);
+
+    expect(validateSpy).toHaveBeenCalledWith(httpRequest.body);
+  });
+
+  test("Should return 400 if Validation returns an error", async () => {
+    const { sut, validation } = makeSut();
+
+    const error = new MissingParamError(faker.word.sample());
+    vi.spyOn(validation, "validate").mockReturnValue(error);
+
+    const httpResponse = await sut.handle(makeValidHttpRequest());
+
+    expect(httpResponse).toEqual(badRequest(error));
+  });
+
   test("Should return 400 if an invalid email is provided", async () => {
     const { sut, emailValidator } = makeSut();
     vi.spyOn(emailValidator, "isValid").mockReturnValue(false);
@@ -109,21 +131,6 @@ describe("SignUp Controller", () => {
     expect(httpResponse).toEqual(serverError(new ServerError()));
   });
 
-  test("Should return 400 if password confirmation fails", async () => {
-    const { sut } = makeSut();
-
-    const httpResponse = await sut.handle(
-      makeValidHttpRequest({
-        password: "any_password",
-        confirmPassword: "invalid_password",
-      }),
-    );
-
-    expect(httpResponse).toEqual(
-      badRequest(new InvalidParamError("confirmPassword")),
-    );
-  });
-
   test("Should call AddAccount with correct values", () => {
     const { sut, addAccount } = makeSut();
     const addAccountSpy = vi.spyOn(addAccount, "add");
@@ -147,28 +154,6 @@ describe("SignUp Controller", () => {
     const httpResponse = await sut.handle(makeValidHttpRequest());
 
     expect(httpResponse).toEqual(serverError(new ServerError()));
-  });
-
-  test("Should call Validation with correct values", async () => {
-    const { sut, validation } = makeSut();
-
-    const validateSpy = vi.spyOn(validation, "validate");
-
-    const httpRequest = makeValidHttpRequest();
-    await sut.handle(httpRequest);
-
-    expect(validateSpy).toHaveBeenCalledWith(httpRequest.body);
-  });
-
-  test("Should return 400 if Validation returns an error", async () => {
-    const { sut, validation } = makeSut();
-
-    const error = new MissingParamError(faker.word.sample());
-    vi.spyOn(validation, "validate").mockReturnValue(error);
-
-    const httpResponse = await sut.handle(makeValidHttpRequest());
-
-    expect(httpResponse).toEqual(badRequest(error));
   });
 
   test("Should return 200 if valid data is provided", async () => {
