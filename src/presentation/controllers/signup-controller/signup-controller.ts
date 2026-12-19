@@ -7,10 +7,12 @@ import {
 } from "@/presentation/protocols";
 import { InvalidParamError, MissingParamError } from "@/presentation/errors";
 import { badRequest, ok, serverError } from "@/presentation/helpers";
+import { Validation } from "@/presentation/helpers/validation/protocols";
 
 type Dependencies = {
   emailValidator: EmailValidator;
   addAccount: AddAccount;
+  validation: Validation;
 };
 
 export class SignUpController implements Controller {
@@ -18,6 +20,8 @@ export class SignUpController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
+      this.deps.validation.validate(httpRequest.body);
+
       const requiredFields = ["name", "email", "password", "confirmPassword"];
 
       for (const field of requiredFields) {

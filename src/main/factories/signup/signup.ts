@@ -8,6 +8,7 @@ import { EmailValidatorAdapter } from "@/infra/validators";
 import { LogControllerDecorator } from "@/main/decorators";
 import { SignUpController } from "@/presentation/controllers";
 import { Controller } from "@/presentation/protocols";
+import { makeSignUpValidation } from "./validation/signup-validation-factory";
 
 export const makeSignUpController = (): Controller => {
   const salt = 12;
@@ -18,10 +19,12 @@ export const makeSignUpController = (): Controller => {
   });
 
   const emailValidator = new EmailValidatorAdapter();
+  const validation = makeSignUpValidation();
 
   const signUpController = new SignUpController({
     addAccount,
     emailValidator,
+    validation,
   });
 
   const logErrorRepository = new MongoLogErrorRepository();
