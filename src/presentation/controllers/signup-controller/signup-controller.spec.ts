@@ -266,6 +266,28 @@ describe("SignUp Controller", () => {
     expect(validateSpy).toHaveBeenCalledWith(httpRequest.body);
   });
 
+  test("Should return 400 if Validation returns an error", async () => {
+    const { sut, validation } = makeSut();
+
+    const error = new MissingParamError(faker.word.sample());
+    vi.spyOn(validation, "validate").mockReturnValue(error);
+
+    const password = faker.internet.password();
+    const httpRequest = {
+      body: {
+        name: faker.person.firstName(),
+        email: faker.internet.email(),
+        password,
+        confirmPassword: password,
+      },
+    };
+
+    const httpResponse = await sut.handle(httpRequest);
+
+    expect(httpResponse.statusCode).toBe(400);
+    expect(httpResponse.body).toEqual(error);
+  });
+
   test("Should return 200 if valid data is provided", async () => {
     const { sut } = makeSut();
 
