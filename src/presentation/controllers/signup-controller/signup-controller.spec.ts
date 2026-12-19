@@ -1,13 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
 import { AddAccount, AddAccountParams } from "@/domain/usecases";
 import { AccountModel } from "@/domain/models";
-import { EmailValidator } from "@/data/protocols";
 import { SignUpController } from "@/presentation/controllers";
-import {
-  InvalidParamError,
-  MissingParamError,
-  ServerError,
-} from "@/presentation/errors";
+import { MissingParamError, ServerError } from "@/presentation/errors";
 import { Validation } from "@/presentation/validation/protocols";
 import { badRequest, ok, serverError } from "@/presentation/helpers";
 import { HttpRequest } from "@/presentation/protocols";
@@ -20,12 +15,6 @@ class AddAccountStub implements AddAccount {
   }
 }
 
-class EmailValidatorStub implements EmailValidator {
-  isValid(_email: string): boolean {
-    return true;
-  }
-}
-
 class ValidationStub implements Validation {
   validate(_input: unknown): Error | null {
     return null;
@@ -34,25 +23,21 @@ class ValidationStub implements Validation {
 
 type SutTypes = {
   sut: SignUpController;
-  emailValidator: EmailValidator;
   addAccount: AddAccount;
   validation: Validation;
 };
 
 const makeSut = (): SutTypes => {
-  const emailValidator = new EmailValidatorStub();
   const addAccount = new AddAccountStub();
   const validation = new ValidationStub();
 
   const sut = new SignUpController({
-    emailValidator,
     addAccount,
     validation,
   });
 
   return {
     sut,
-    emailValidator,
     addAccount,
     validation,
   };
@@ -98,37 +83,6 @@ describe("SignUp Controller", () => {
     const httpResponse = await sut.handle(makeValidHttpRequest());
 
     expect(httpResponse).toEqual(badRequest(error));
-  });
-
-  test("Should return 400 if an invalid email is provided", async () => {
-    const { sut, emailValidator } = makeSut();
-    vi.spyOn(emailValidator, "isValid").mockReturnValue(false);
-
-    const httpResponse = await sut.handle(makeValidHttpRequest());
-
-    expect(httpResponse).toEqual(badRequest(new InvalidParamError("email")));
-  });
-
-  test("Should call EmailValidator with correct email", async () => {
-    const { sut, emailValidator } = makeSut();
-    const emailValidatorSpy = vi.spyOn(emailValidator, "isValid");
-
-    const email = faker.internet.email();
-
-    await sut.handle(makeValidHttpRequest({ email }));
-
-    expect(emailValidatorSpy).toHaveBeenCalledWith(email);
-  });
-
-  test("Should return 500 if EmailValidator throws", async () => {
-    const { sut, emailValidator } = makeSut();
-    vi.spyOn(emailValidator, "isValid").mockImplementation(() => {
-      throw new Error();
-    });
-
-    const httpResponse = await sut.handle(makeValidHttpRequest());
-
-    expect(httpResponse).toEqual(serverError(new ServerError()));
   });
 
   test("Should call AddAccount with correct values", () => {

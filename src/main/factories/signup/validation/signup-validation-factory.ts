@@ -1,9 +1,11 @@
+import { EmailValidatorAdapter } from "@/infra/validators";
 import { Validation } from "@/presentation/validation/protocols";
 import {
   CompareFieldsValidation,
   RequiredFieldValidation,
   ValidationComposite,
 } from "@/presentation/validation/validators";
+import { EmailValidation } from "@/presentation/validation/validators/email-validation/email-validation";
 
 export const makeSignUpValidation = (): ValidationComposite => {
   const validations: Validation[] = [];
@@ -14,6 +16,10 @@ export const makeSignUpValidation = (): ValidationComposite => {
   }
 
   validations.push(new CompareFieldsValidation("password", "confirmPassword"));
+
+  validations.push(
+    new EmailValidation({ emailValidator: new EmailValidatorAdapter() }),
+  );
 
   return ValidationComposite.build(validations);
 };

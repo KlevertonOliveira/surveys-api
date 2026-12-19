@@ -1,16 +1,13 @@
 import { AddAccount } from "@/domain/usecases";
-import { EmailValidator } from "@/data/protocols";
 import {
   Controller,
   HttpRequest,
   HttpResponse,
 } from "@/presentation/protocols";
-import { InvalidParamError } from "@/presentation/errors";
 import { badRequest, ok, serverError } from "@/presentation/helpers";
 import { Validation } from "@/presentation/validation/protocols";
 
 type Dependencies = {
-  emailValidator: EmailValidator;
   addAccount: AddAccount;
   validation: Validation;
 };
@@ -25,10 +22,6 @@ export class SignUpController implements Controller {
       if (validationError) return badRequest(validationError);
 
       const { name, email, password } = httpRequest.body;
-
-      const isValid = this.deps.emailValidator.isValid(email);
-      if (!isValid) return badRequest(new InvalidParamError("email"));
-
       const account = await this.deps.addAccount.add({ name, email, password });
 
       return ok(account);
