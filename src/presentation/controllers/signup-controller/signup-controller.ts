@@ -5,7 +5,7 @@ import {
   HttpRequest,
   HttpResponse,
 } from "@/presentation/protocols";
-import { InvalidParamError, MissingParamError } from "@/presentation/errors";
+import { InvalidParamError } from "@/presentation/errors";
 import { badRequest, ok, serverError } from "@/presentation/helpers";
 import { Validation } from "@/presentation/helpers/validation/protocols";
 
@@ -23,14 +23,6 @@ export class SignUpController implements Controller {
       const validationError = this.deps.validation.validate(httpRequest.body);
 
       if (validationError) return badRequest(validationError);
-
-      const requiredFields = ["name", "email", "password", "confirmPassword"];
-
-      for (const field of requiredFields) {
-        if (!httpRequest.body[field]) {
-          return badRequest(new MissingParamError(field));
-        }
-      }
 
       const { name, email, password, confirmPassword } = httpRequest.body;
 
