@@ -20,7 +20,9 @@ export class SignUpController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      this.deps.validation.validate(httpRequest.body);
+      const validationError = this.deps.validation.validate(httpRequest.body);
+
+      if (validationError) return badRequest(validationError);
 
       const requiredFields = ["name", "email", "password", "confirmPassword"];
 
