@@ -44,4 +44,13 @@ describe("EmailValidation", () => {
 
     expect(error).toEqual(new InvalidParamError("email"));
   });
+
+  test("Should throw if EmailValidator throws", () => {
+    const { sut, validator } = makeSut();
+    vi.spyOn(validator, "isValid").mockImplementation(() => {
+      throw new Error();
+    });
+
+    expect(sut.validate).toThrow();
+  });
 });
