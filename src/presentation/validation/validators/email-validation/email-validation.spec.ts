@@ -53,4 +53,12 @@ describe("EmailValidation", () => {
 
     expect(sut.validate).toThrow();
   });
+
+  test("Should return null if validation succeeds", () => {
+    const { sut } = makeSut();
+
+    const result = sut.validate({ email: faker.internet.email() });
+
+    expect(result).toBeNull();
+  });
 });
