@@ -1,15 +1,17 @@
 import { describe, expect, test, vi } from "vitest";
+import { AddAccount, AddAccountParams } from "@/domain/usecases";
+import { AccountModel } from "@/domain/models";
+import { EmailValidator } from "@/data/protocols";
 import { SignUpController } from "@/presentation/controllers";
 import {
   InvalidParamError,
   MissingParamError,
   ServerError,
 } from "@/presentation/errors";
-import { EmailValidator } from "@/data/protocols";
-import { AddAccount, AddAccountParams } from "@/domain/usecases";
-import { AccountModel } from "@/domain/models";
-import { mockAccount } from "@/tests/mocks";
 import { Validation } from "@/presentation/helpers/validation/protocols";
+import { badRequest, ok, serverError } from "@/presentation/helpers";
+import { HttpRequest } from "@/presentation/protocols";
+import { mockAccount } from "@/tests/mocks";
 import { faker } from "@faker-js/faker";
 
 class AddAccountStub implements AddAccount {
@@ -56,25 +58,33 @@ const makeSut = (): SutTypes => {
   };
 };
 
+const makeValidHttpRequest = ({
+  name = faker.person.firstName(),
+  email = faker.internet.email(),
+  password = faker.internet.password(),
+  confirmPassword,
+}: {
+  name?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+} = {}): HttpRequest => ({
+  body: {
+    name,
+    email,
+    password,
+    confirmPassword: confirmPassword ?? password,
+  },
+});
+
 describe("SignUp Controller", () => {
   test("Should return 400 if an invalid email is provided", async () => {
     const { sut, emailValidator } = makeSut();
     vi.spyOn(emailValidator, "isValid").mockReturnValue(false);
 
-    const password = faker.internet.password();
-    const httpRequest = {
-      body: {
-        name: faker.person.firstName(),
-        email: faker.internet.email(),
-        password,
-        confirmPassword: password,
-      },
-    };
+    const httpResponse = await sut.handle(makeValidHttpRequest());
 
-    const httpResponse = await sut.handle(httpRequest);
-
-    expect(httpResponse.statusCode).toBe(400);
-    expect(httpResponse.body).toEqual(new InvalidParamError("email"));
+    expect(httpResponse).toEqual(badRequest(new InvalidParamError("email")));
   });
 
   test("Should call EmailValidator with correct email", async () => {
@@ -82,17 +92,8 @@ describe("SignUp Controller", () => {
     const emailValidatorSpy = vi.spyOn(emailValidator, "isValid");
 
     const email = faker.internet.email();
-    const password = faker.internet.password();
-    const httpRequest = {
-      body: {
-        name: faker.person.firstName(),
-        email,
-        password,
-        confirmPassword: password,
-      },
-    };
 
-    await sut.handle(httpRequest);
+    await sut.handle(makeValidHttpRequest({ email }));
 
     expect(emailValidatorSpy).toHaveBeenCalledWith(email);
   });
@@ -103,38 +104,24 @@ describe("SignUp Controller", () => {
       throw new Error();
     });
 
-    const password = faker.internet.password();
-    const httpRequest = {
-      body: {
-        name: faker.person.firstName(),
-        email: faker.internet.email(),
-        password,
-        confirmPassword: password,
-      },
-    };
+    const httpResponse = await sut.handle(makeValidHttpRequest());
 
-    const httpResponse = await sut.handle(httpRequest);
-
-    expect(httpResponse.statusCode).toBe(500);
-    expect(httpResponse.body).toEqual(new ServerError());
+    expect(httpResponse).toEqual(serverError(new ServerError()));
   });
 
   test("Should return 400 if password confirmation fails", async () => {
     const { sut } = makeSut();
 
-    const httpRequest = {
-      body: {
-        name: faker.person.firstName(),
-        email: faker.internet.email(),
+    const httpResponse = await sut.handle(
+      makeValidHttpRequest({
         password: "any_password",
         confirmPassword: "invalid_password",
-      },
-    };
+      }),
+    );
 
-    const httpResponse = await sut.handle(httpRequest);
-
-    expect(httpResponse.statusCode).toBe(400);
-    expect(httpResponse.body).toEqual(new InvalidParamError("confirmPassword"));
+    expect(httpResponse).toEqual(
+      badRequest(new InvalidParamError("confirmPassword")),
+    );
   });
 
   test("Should call AddAccount with correct values", () => {
@@ -145,10 +132,7 @@ describe("SignUp Controller", () => {
     const email = faker.internet.email();
     const password = faker.internet.password();
 
-    const httpRequest = {
-      body: { name, email, password, confirmPassword: password },
-    };
-    sut.handle(httpRequest);
+    sut.handle(makeValidHttpRequest({ name, email, password }));
 
     expect(addAccountSpy).toHaveBeenCalledWith({ name, email, password });
   });
@@ -160,20 +144,9 @@ describe("SignUp Controller", () => {
       throw new Error();
     });
 
-    const password = faker.internet.password();
-    const httpRequest = {
-      body: {
-        name: faker.person.firstName(),
-        email: faker.internet.email(),
-        password,
-        confirmPassword: password,
-      },
-    };
+    const httpResponse = await sut.handle(makeValidHttpRequest());
 
-    const httpResponse = await sut.handle(httpRequest);
-
-    expect(httpResponse.statusCode).toBe(500);
-    expect(httpResponse.body).toEqual(new ServerError());
+    expect(httpResponse).toEqual(serverError(new ServerError()));
   });
 
   test("Should call Validation with correct values", async () => {
@@ -181,16 +154,7 @@ describe("SignUp Controller", () => {
 
     const validateSpy = vi.spyOn(validation, "validate");
 
-    const password = faker.internet.password();
-    const httpRequest = {
-      body: {
-        name: faker.person.firstName(),
-        email: faker.internet.email(),
-        password,
-        confirmPassword: password,
-      },
-    };
-
+    const httpRequest = makeValidHttpRequest();
     await sut.handle(httpRequest);
 
     expect(validateSpy).toHaveBeenCalledWith(httpRequest.body);
@@ -202,37 +166,16 @@ describe("SignUp Controller", () => {
     const error = new MissingParamError(faker.word.sample());
     vi.spyOn(validation, "validate").mockReturnValue(error);
 
-    const password = faker.internet.password();
-    const httpRequest = {
-      body: {
-        name: faker.person.firstName(),
-        email: faker.internet.email(),
-        password,
-        confirmPassword: password,
-      },
-    };
+    const httpResponse = await sut.handle(makeValidHttpRequest());
 
-    const httpResponse = await sut.handle(httpRequest);
-
-    expect(httpResponse.statusCode).toBe(400);
-    expect(httpResponse.body).toEqual(error);
+    expect(httpResponse).toEqual(badRequest(error));
   });
 
   test("Should return 200 if valid data is provided", async () => {
     const { sut } = makeSut();
 
-    const httpRequest = {
-      body: {
-        name: mockAccount.name,
-        email: mockAccount.email,
-        password: mockAccount.password,
-        confirmPassword: mockAccount.password,
-      },
-    };
+    const httpResponse = await sut.handle(makeValidHttpRequest(mockAccount));
 
-    const httpResponse = await sut.handle(httpRequest);
-
-    expect(httpResponse.statusCode).toBe(200);
-    expect(httpResponse.body).toEqual(mockAccount);
+    expect(httpResponse).toEqual(ok(mockAccount));
   });
 });
