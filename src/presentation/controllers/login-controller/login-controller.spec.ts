@@ -8,11 +8,11 @@ import {
   unauthorized,
 } from "@/presentation/helpers";
 import { HttpRequest } from "@/presentation/protocols";
-import { Authentication } from "@/domain/usecases";
+import { Authentication, AuthenticationModel } from "@/domain/usecases";
 import { Validation } from "@/presentation/validation/protocols";
 
 class AuthenticationStub implements Authentication {
-  async auth(_email: string, _password: string): Promise<string> {
+  async auth(_params: AuthenticationModel): Promise<string> {
     return faker.string.alphanumeric();
   }
 }
@@ -78,7 +78,7 @@ describe("Login Controller", () => {
 
     await sut.handle(makeValidHttpRequest({ email, password }));
 
-    expect(authSpy).toHaveBeenCalledWith(email, password);
+    expect(authSpy).toHaveBeenCalledWith({ email, password });
   });
 
   test("Should return 401 if invalid credentials are provided", async () => {
