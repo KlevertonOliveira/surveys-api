@@ -35,4 +35,15 @@ describe("DbAuthentication UseCase", () => {
     expect(loadSpy).toHaveBeenCalledOnce();
     expect(loadSpy).toHaveBeenCalledWith(mockAccount.email);
   });
+
+  test("Should throw if LoadAccountByEmailRepository throws", async () => {
+    const { sut, loadAccountByEmailRepository } = makeSut();
+    vi.spyOn(loadAccountByEmailRepository, "load").mockRejectedValue(() => {
+      throw new Error();
+    });
+
+    const promise = sut.auth(mockAccount);
+
+    await expect(promise).rejects.toThrow();
+  });
 });
