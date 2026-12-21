@@ -1,4 +1,3 @@
-import { InvalidParamError, MissingParamError } from "@/presentation/errors";
 import { faker } from "@faker-js/faker";
 import { describe, expect, test, vi } from "vitest";
 import { LoginController } from "./login-controller";
@@ -8,15 +7,9 @@ import {
   serverError,
   unauthorized,
 } from "@/presentation/helpers";
-import { EmailValidator } from "@/data/protocols";
 import { HttpRequest } from "@/presentation/protocols";
 import { Authentication } from "@/domain/usecases";
-
-class EmailValidatorStub implements EmailValidator {
-  isValid(_email: string): boolean {
-    return true;
-  }
-}
+import { Validation } from "@/presentation/validation/protocols";
 
 class AuthenticationStub implements Authentication {
   async auth(_email: string, _password: string): Promise<string> {
@@ -24,18 +17,24 @@ class AuthenticationStub implements Authentication {
   }
 }
 
+class ValidationStub implements Validation {
+  validate(_input: Record<string, unknown>): Error | null {
+    return null;
+  }
+}
+
 type SutTypes = {
   sut: LoginController;
-  emailValidator: EmailValidator;
-  authentication: AuthenticationStub;
+  authentication: Authentication;
+  validation: Validation;
 };
 
 const makeSut = (): SutTypes => {
-  const emailValidator = new EmailValidatorStub();
+  const validation = new ValidationStub();
   const authentication = new AuthenticationStub();
-  const sut = new LoginController({ emailValidator, authentication });
+  const sut = new LoginController({ validation, authentication });
 
-  return { sut, emailValidator, authentication };
+  return { sut, authentication, validation };
 };
 
 const makeValidHttpRequest = ({
@@ -49,60 +48,25 @@ const makeValidHttpRequest = ({
 });
 
 describe("Login Controller", () => {
-  test("Should return 400 if no email is provided", async () => {
-    const { sut } = makeSut();
+  test("Should call Validation with correct values", async () => {
+    const { sut, validation } = makeSut();
+    const validationSpy = vi.spyOn(validation, "validate");
 
-    const httpRequest = {
-      body: {
-        password: faker.internet.password(),
-      },
-    };
+    const httpRequest = makeValidHttpRequest();
+    await sut.handle(httpRequest);
 
-    const httpResponse = await sut.handle(httpRequest);
-    expect(httpResponse).toEqual(badRequest(new MissingParamError("email")));
+    expect(validationSpy).toHaveBeenCalledWith(httpRequest.body);
   });
 
-  test("Should return 400 if no password is provided", async () => {
-    const { sut } = makeSut();
+  test("Should return 400 if Validation returns an error", async () => {
+    const { sut, validation } = makeSut();
 
-    const httpRequest = {
-      body: {
-        email: faker.internet.email(),
-      },
-    };
-
-    const httpResponse = await sut.handle(httpRequest);
-    expect(httpResponse).toEqual(badRequest(new MissingParamError("password")));
-  });
-
-  test("Should call EmailValidator with correct email", async () => {
-    const { sut, emailValidator } = makeSut();
-    const isValidSpy = vi.spyOn(emailValidator, "isValid");
-
-    const email = faker.internet.email();
-    await sut.handle(makeValidHttpRequest({ email }));
-
-    expect(isValidSpy).toHaveBeenCalledWith(email);
-  });
-
-  test("Should return 400 if an invalid email is provided", async () => {
-    const { sut, emailValidator } = makeSut();
-    vi.spyOn(emailValidator, "isValid").mockReturnValue(false);
+    const error = new Error(faker.word.sample());
+    vi.spyOn(validation, "validate").mockReturnValue(error);
 
     const httpResponse = await sut.handle(makeValidHttpRequest());
 
-    expect(httpResponse).toEqual(badRequest(new InvalidParamError("email")));
-  });
-
-  test("Should return 500 if EmailValidator throws", async () => {
-    const { sut, emailValidator } = makeSut();
-    vi.spyOn(emailValidator, "isValid").mockImplementationOnce(() => {
-      throw new Error();
-    });
-
-    const httpResponse = await sut.handle(makeValidHttpRequest());
-
-    expect(httpResponse).toEqual(serverError(new Error()));
+    expect(httpResponse).toEqual(badRequest(error));
   });
 
   test("Should call Authentication with correct values", async () => {

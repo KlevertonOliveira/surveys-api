@@ -1,21 +1,20 @@
 import { Authentication } from "@/domain/usecases";
-import { EmailValidator } from "@/data/protocols";
 import {
   Controller,
   HttpRequest,
   HttpResponse,
 } from "@/presentation/protocols";
-import { InvalidParamError, MissingParamError } from "@/presentation/errors";
 import {
   badRequest,
   ok,
   serverError,
   unauthorized,
 } from "@/presentation/helpers";
+import { Validation } from "@/presentation/validation/protocols";
 
 type Dependencies = {
-  emailValidator: EmailValidator;
   authentication: Authentication;
+  validation: Validation;
 };
 
 export class LoginController implements Controller {
@@ -23,14 +22,11 @@ export class LoginController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
+      const validationError = this.deps.validation.validate(httpRequest.body);
+
+      if (validationError) return badRequest(validationError);
+
       const { email, password } = httpRequest.body;
-
-      if (!email) return badRequest(new MissingParamError("email"));
-      if (!password) return badRequest(new MissingParamError("password"));
-
-      const isEmailValid = this.deps.emailValidator.isValid(email);
-
-      if (!isEmailValid) return badRequest(new InvalidParamError("email"));
 
       const accessToken = await this.deps.authentication.auth(email, password);
       if (!accessToken) return unauthorized();
