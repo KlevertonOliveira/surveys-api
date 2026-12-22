@@ -104,4 +104,14 @@ describe("DbAuthentication UseCase", () => {
 
     await expect(promise).rejects.toThrow();
   });
+
+  test("Should return null if HashComparer returns false", async () => {
+    const { sut, hashComparer } = makeSut();
+
+    vi.spyOn(hashComparer, "compare").mockResolvedValue(false);
+
+    const accessToken = await sut.auth(makeFakeAuthentication());
+
+    expect(accessToken).toBeNull();
+  });
 });
