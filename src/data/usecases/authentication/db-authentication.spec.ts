@@ -46,4 +46,13 @@ describe("DbAuthentication UseCase", () => {
 
     await expect(promise).rejects.toThrow();
   });
+
+  test("Should return null if LoadAccountByEmailRepository returns null", async () => {
+    const { sut, loadAccountByEmailRepository } = makeSut();
+    vi.spyOn(loadAccountByEmailRepository, "load").mockResolvedValue(null);
+
+    const accessToken = await sut.auth(mockAccount);
+
+    expect(accessToken).toBeNull();
+  });
 });
