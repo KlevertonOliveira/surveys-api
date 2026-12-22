@@ -6,6 +6,7 @@ import { DbAuthentication } from "./db-authentication";
 import { HashComparer } from "@/data/protocols/cryptography/hash-comparer";
 import { faker } from "@faker-js/faker";
 import { AuthenticationModel } from "@/domain/usecases";
+import { TokenGenerator } from "@/data/protocols/cryptography/token-generator";
 
 class LoadAccountByEmailRepositoryStub implements LoadAccountByEmailRepository {
   async load(_mail: string): Promise<AccountModel> {
@@ -14,8 +15,14 @@ class LoadAccountByEmailRepositoryStub implements LoadAccountByEmailRepository {
 }
 
 class HashComparerStub implements HashComparer {
-  compare(_value: string, _hash: string): Promise<boolean> {
-    return Promise.resolve(true);
+  async compare(_value: string, _hash: string): Promise<boolean> {
+    return true;
+  }
+}
+
+class TokenGeneratorStub implements TokenGenerator {
+  async generate(_id: string): Promise<string> {
+    return faker.string.alphanumeric();
   }
 }
 
@@ -23,20 +30,24 @@ type SutTypes = {
   sut: DbAuthentication;
   loadAccountByEmailRepository: LoadAccountByEmailRepository;
   hashComparer: HashComparer;
+  tokenGenerator: TokenGenerator;
 };
 
 const makeSut = (): SutTypes => {
   const loadAccountByEmailRepository = new LoadAccountByEmailRepositoryStub();
   const hashComparer = new HashComparerStub();
+  const tokenGenerator = new TokenGeneratorStub();
   const sut = new DbAuthentication({
     loadAccountByEmailRepository,
     hashComparer,
+    tokenGenerator,
   });
 
   return {
     sut,
     loadAccountByEmailRepository,
     hashComparer,
+    tokenGenerator,
   };
 };
 
@@ -113,5 +124,21 @@ describe("DbAuthentication UseCase", () => {
     const accessToken = await sut.auth(makeFakeAuthentication());
 
     expect(accessToken).toBeNull();
+  });
+
+  test("Should call TokenGenerator with correct id", async () => {
+    const { sut, loadAccountByEmailRepository, tokenGenerator } = makeSut();
+
+    const id = faker.string.uuid();
+    vi.spyOn(loadAccountByEmailRepository, "load").mockResolvedValue({
+      ...mockAccount,
+      id,
+    });
+
+    const generateSpy = vi.spyOn(tokenGenerator, "generate");
+
+    await sut.auth(makeFakeAuthentication());
+
+    expect(generateSpy).toHaveBeenCalledWith(id);
   });
 });
