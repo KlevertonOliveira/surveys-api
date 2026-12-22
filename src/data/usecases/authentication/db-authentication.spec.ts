@@ -94,4 +94,14 @@ describe("DbAuthentication UseCase", () => {
 
     expect(compareSpy).toHaveBeenCalledWith(authData.password, hashedPassword);
   });
+
+  test("Should call HashComparer with correct values", async () => {
+    const { sut, hashComparer } = makeSut();
+
+    vi.spyOn(hashComparer, "compare").mockRejectedValue(new Error());
+
+    const promise = sut.auth(makeFakeAuthentication());
+
+    await expect(promise).rejects.toThrow();
+  });
 });
