@@ -8,10 +8,8 @@ type Dependencies = {
 export class DbAuthentication implements Authentication {
   constructor(private readonly deps: Dependencies) {}
 
-  async auth(params: AuthenticationModel): Promise<string> {
-    // @ts-ignore
+  async auth(params: AuthenticationModel): Promise<string | null> {
     await this.deps.loadAccountByEmailRepository.load(params.email);
-
-    return "";
+    return null;
   }
 }

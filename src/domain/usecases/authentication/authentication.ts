@@ -4,5 +4,5 @@ export type AuthenticationModel = {
 };
 
 export interface Authentication {
-  auth(params: AuthenticationModel): Promise<string>;
+  auth(params: AuthenticationModel): Promise<string | null>;
 }
