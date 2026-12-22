@@ -1,10 +1,11 @@
 import { LoadAccountByEmailRepository } from "@/data/protocols";
-import { HashComparer } from "@/data/protocols/cryptography/hash-comparer";
+import { HashComparer, TokenGenerator } from "@/data/protocols/cryptography";
 import { Authentication, AuthenticationModel } from "@/domain/usecases";
 
 type Dependencies = {
   loadAccountByEmailRepository: LoadAccountByEmailRepository;
   hashComparer: HashComparer;
+  tokenGenerator: TokenGenerator;
 };
 
 export class DbAuthentication implements Authentication {
@@ -18,6 +19,8 @@ export class DbAuthentication implements Authentication {
     if (!account) return null;
 
     await this.deps.hashComparer.compare(params.password, account.password);
+    await this.deps.tokenGenerator.generate(account.id);
+
     return null;
   }
 }
