@@ -86,4 +86,16 @@ describe("Bcrypt Adapter", () => {
 
     expect(result).toBeFalsy();
   });
+
+  test("Should throw if compare throws", async () => {
+    const sut = makeSut();
+    compareMock.mockRejectedValue(new Error());
+
+    const promise = sut.compare(
+      faker.string.alphanumeric(),
+      faker.string.alphanumeric(),
+    );
+
+    await expect(promise).rejects.toThrow();
+  });
 });
