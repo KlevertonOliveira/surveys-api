@@ -1,11 +1,16 @@
-import { LoadAccountByEmailRepository } from "@/data/protocols";
-import { HashComparer, TokenGenerator } from "@/data/protocols/cryptography";
+import {
+  LoadAccountByEmailRepository,
+  HashComparer,
+  TokenGenerator,
+  UpdateAccessTokenRepository,
+} from "@/data/protocols";
 import { Authentication, AuthenticationModel } from "@/domain/usecases";
 
 type Dependencies = {
   loadAccountByEmailRepository: LoadAccountByEmailRepository;
   hashComparer: HashComparer;
   tokenGenerator: TokenGenerator;
+  updateAccessTokenRepository: UpdateAccessTokenRepository;
 };
 
 export class DbAuthentication implements Authentication {
@@ -26,6 +31,7 @@ export class DbAuthentication implements Authentication {
     if (!isPasswordValid) return null;
 
     const accessToken = await this.deps.tokenGenerator.generate(account.id);
+    await this.deps.updateAccessTokenRepository.update(account.id, accessToken);
 
     return accessToken;
   }
