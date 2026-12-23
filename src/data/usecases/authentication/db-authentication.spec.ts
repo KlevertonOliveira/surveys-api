@@ -184,4 +184,15 @@ describe("DbAuthentication UseCase", () => {
 
     expect(updateSpy).toHaveBeenCalledWith(mockAccountId, accessToken);
   });
+
+  test("Should throw if UpdateAccessTokenRepository throws", async () => {
+    const { sut, updateAccessTokenRepository } = makeSut();
+    vi.spyOn(updateAccessTokenRepository, "update").mockRejectedValue(
+      new Error(),
+    );
+
+    const promise = sut.auth(makeFakeAuthentication());
+
+    await expect(promise).rejects.toThrow();
+  });
 });
