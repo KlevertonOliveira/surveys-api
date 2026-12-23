@@ -141,4 +141,14 @@ describe("DbAuthentication UseCase", () => {
 
     expect(generateSpy).toHaveBeenCalledWith(id);
   });
+
+  test("Should throw if TokenGenerator throws", async () => {
+    const { sut, tokenGenerator } = makeSut();
+
+    vi.spyOn(tokenGenerator, "generate").mockRejectedValue(new Error());
+
+    const promise = sut.auth(makeFakeAuthentication());
+
+    await expect(promise).rejects.toThrow();
+  });
 });
