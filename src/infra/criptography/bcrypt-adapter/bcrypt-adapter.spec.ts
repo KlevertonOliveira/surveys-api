@@ -2,11 +2,12 @@ import { faker } from "@faker-js/faker";
 import { describe, expect, test, vi } from "vitest";
 import { BcryptAdapter } from "./bcrypt-adapter";
 
-const { hashMock, mockHashedValue } = vi.hoisted(() => {
+const { hashMock, compareMock, mockHashedValue } = vi.hoisted(() => {
   const mockHashedValue = "hashed-value";
 
   return {
     hashMock: vi.fn().mockResolvedValue(mockHashedValue),
+    compareMock: vi.fn(),
     mockHashedValue,
   };
 });
@@ -14,6 +15,7 @@ const { hashMock, mockHashedValue } = vi.hoisted(() => {
 vi.mock("bcrypt", () => ({
   default: {
     hash: hashMock,
+    compare: compareMock,
   },
 }));
 
@@ -22,7 +24,7 @@ const makeSut = (salt = 10): BcryptAdapter => {
 };
 
 describe("Bcrypt Adapter", () => {
-  test("Should call bcrypt with correct values", async () => {
+  test("Should call hash with correct values", async () => {
     const salt = 20;
     const sut = makeSut(salt);
     const value = faker.internet.password();
@@ -33,7 +35,7 @@ describe("Bcrypt Adapter", () => {
     expect(hashMock).toHaveBeenCalledWith(value, salt);
   });
 
-  test("Should return a hash on success", async () => {
+  test("Should return a valid hash on hash success", async () => {
     const sut = makeSut();
 
     const hash = await sut.hash(faker.internet.password());
@@ -48,5 +50,16 @@ describe("Bcrypt Adapter", () => {
     const promise = sut.hash(faker.internet.password());
 
     await expect(promise).rejects.toThrow();
+  });
+
+  test("Should call compare with correct values", async () => {
+    const sut = makeSut();
+
+    const value = faker.string.alphanumeric();
+    const hash = faker.string.alphanumeric();
+    await sut.compare(value, hash);
+
+    expect(compareMock).toHaveBeenCalledOnce();
+    expect(compareMock).toHaveBeenCalledWith(value, hash);
   });
 });
