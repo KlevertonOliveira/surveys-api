@@ -14,7 +14,7 @@ export const makeSignUpController = (): Controller => {
 
   const addAccount = new DbAddAccount({
     addAccountRepository: new MongoAddAccountRepository(),
-    encrypter: new BcryptAdapter(salt),
+    hasher: new BcryptAdapter(salt),
   });
 
   const validation = makeSignUpValidation();

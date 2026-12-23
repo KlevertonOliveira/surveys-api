@@ -1,4 +1,4 @@
-import { AddAccountRepository, Encrypter } from "@/data/protocols";
+import { AddAccountRepository, Hasher } from "@/data/protocols";
 import { mockAccount } from "@/tests/mocks";
 import { faker } from "@faker-js/faker";
 import { describe, expect, test, vi } from "vitest";
@@ -8,8 +8,8 @@ import { AccountModel } from "@/domain/models";
 
 const mockHashedPassword = faker.internet.password();
 
-class EncrypterStub implements Encrypter {
-  async encrypt(_value: string): Promise<string> {
+class HasherStub implements Hasher {
+  async hash(_value: string): Promise<string> {
     return new Promise((resolve) => resolve(mockHashedPassword));
   }
 }
@@ -22,35 +22,35 @@ class AddAccountRepositoryStub implements AddAccountRepository {
 
 type SutTypes = {
   sut: DbAddAccount;
-  encrypter: Encrypter;
+  hasher: Hasher;
   addAccountRepository: AddAccountRepository;
 };
 
 const makeSut = (): SutTypes => {
-  const encrypter = new EncrypterStub();
+  const hasher = new HasherStub();
   const addAccountRepository = new AddAccountRepositoryStub();
-  const sut = new DbAddAccount({ encrypter, addAccountRepository });
+  const sut = new DbAddAccount({ hasher, addAccountRepository });
 
   return {
     sut,
-    encrypter,
+    hasher,
     addAccountRepository,
   };
 };
 
 describe("DbAddAccount Usecase", () => {
-  test("Should call Encrypter with correct password", async () => {
-    const { sut, encrypter } = makeSut();
-    const encrypterSpy = vi.spyOn(encrypter, "encrypt");
+  test("Should call Hasher with correct password", async () => {
+    const { sut, hasher } = makeSut();
+    const HasherSpy = vi.spyOn(hasher, "hash");
 
     await sut.add(mockAccount);
 
-    expect(encrypterSpy).toHaveBeenCalledWith(mockAccount.password);
+    expect(HasherSpy).toHaveBeenCalledWith(mockAccount.password);
   });
 
-  test("Should throw if Encrypter throws", async () => {
-    const { sut, encrypter } = makeSut();
-    vi.spyOn(encrypter, "encrypt").mockRejectedValueOnce(() => {
+  test("Should throw if Hasher throws", async () => {
+    const { sut, hasher } = makeSut();
+    vi.spyOn(hasher, "hash").mockRejectedValueOnce(() => {
       throw new Error();
     });
 

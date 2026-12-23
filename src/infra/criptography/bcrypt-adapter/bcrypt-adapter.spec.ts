@@ -27,7 +27,7 @@ describe("Bcrypt Adapter", () => {
     const sut = makeSut(salt);
     const value = faker.internet.password();
 
-    await sut.encrypt(value);
+    await sut.hash(value);
 
     expect(hashMock).toHaveBeenCalledOnce();
     expect(hashMock).toHaveBeenCalledWith(value, salt);
@@ -36,7 +36,7 @@ describe("Bcrypt Adapter", () => {
   test("Should return a hash on success", async () => {
     const sut = makeSut();
 
-    const hash = await sut.encrypt(faker.internet.password());
+    const hash = await sut.hash(faker.internet.password());
 
     expect(hash).toBe(mockHashedValue);
   });
@@ -45,7 +45,7 @@ describe("Bcrypt Adapter", () => {
     const sut = makeSut();
     hashMock.mockRejectedValue(new Error());
 
-    const promise = sut.encrypt(faker.internet.password());
+    const promise = sut.hash(faker.internet.password());
 
     await expect(promise).rejects.toThrow();
   });
