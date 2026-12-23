@@ -1,7 +1,7 @@
 import {
   LoadAccountByEmailRepository,
   HashComparer,
-  TokenGenerator,
+  Encrypter,
   UpdateAccessTokenRepository,
 } from "@/data/protocols";
 import { Authentication, AuthenticationModel } from "@/domain/usecases";
@@ -9,7 +9,7 @@ import { Authentication, AuthenticationModel } from "@/domain/usecases";
 type Dependencies = {
   loadAccountByEmailRepository: LoadAccountByEmailRepository;
   hashComparer: HashComparer;
-  tokenGenerator: TokenGenerator;
+  encrypter: Encrypter;
   updateAccessTokenRepository: UpdateAccessTokenRepository;
 };
 
@@ -30,7 +30,7 @@ export class DbAuthentication implements Authentication {
 
     if (!isPasswordValid) return null;
 
-    const accessToken = await this.deps.tokenGenerator.generate(account.id);
+    const accessToken = await this.deps.encrypter.encrypt(account.id);
     await this.deps.updateAccessTokenRepository.update(account.id, accessToken);
 
     return accessToken;

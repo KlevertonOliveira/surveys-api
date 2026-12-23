@@ -3,7 +3,7 @@ import { AccountModel } from "@/domain/models";
 import { AuthenticationModel } from "@/domain/usecases";
 import { DbAuthentication } from "@/data/usecases/";
 import {
-  TokenGenerator,
+  Encrypter,
   HashComparer,
   LoadAccountByEmailRepository,
   UpdateAccessTokenRepository,
@@ -23,8 +23,8 @@ class HashComparerStub implements HashComparer {
   }
 }
 
-class TokenGeneratorStub implements TokenGenerator {
-  async generate(_id: string): Promise<string> {
+class EncrypterStub implements Encrypter {
+  async encrypt(_id: string): Promise<string> {
     return mockAccessToken;
   }
 }
@@ -39,20 +39,20 @@ type SutTypes = {
   sut: DbAuthentication;
   loadAccountByEmailRepository: LoadAccountByEmailRepository;
   hashComparer: HashComparer;
-  tokenGenerator: TokenGenerator;
+  encrypter: Encrypter;
   updateAccessTokenRepository: UpdateAccessTokenRepository;
 };
 
 const makeSut = (): SutTypes => {
   const loadAccountByEmailRepository = new LoadAccountByEmailRepositoryStub();
   const hashComparer = new HashComparerStub();
-  const tokenGenerator = new TokenGeneratorStub();
+  const encrypter = new EncrypterStub();
   const updateAccessTokenRepository = new UpdateAccessTokenRepositoryStub();
 
   const sut = new DbAuthentication({
     loadAccountByEmailRepository,
     hashComparer,
-    tokenGenerator,
+    encrypter,
     updateAccessTokenRepository,
   });
 
@@ -60,7 +60,7 @@ const makeSut = (): SutTypes => {
     sut,
     loadAccountByEmailRepository,
     hashComparer,
-    tokenGenerator,
+    encrypter,
     updateAccessTokenRepository,
   };
 };
@@ -148,20 +148,20 @@ describe("DbAuthentication UseCase", () => {
     expect(accessToken).toBeNull();
   });
 
-  test("Should call TokenGenerator with correct id", async () => {
-    const { sut, tokenGenerator } = makeSut();
+  test("Should call Encrypter with correct id", async () => {
+    const { sut, encrypter } = makeSut();
 
-    const generateSpy = vi.spyOn(tokenGenerator, "generate");
+    const generateSpy = vi.spyOn(encrypter, "encrypt");
 
     await sut.auth(makeFakeAuthentication());
 
     expect(generateSpy).toHaveBeenCalledWith(mockAccountId);
   });
 
-  test("Should throw if TokenGenerator throws", async () => {
-    const { sut, tokenGenerator } = makeSut();
+  test("Should throw if Encrypter throws", async () => {
+    const { sut, encrypter } = makeSut();
 
-    vi.spyOn(tokenGenerator, "generate").mockRejectedValue(new Error());
+    vi.spyOn(encrypter, "encrypt").mockRejectedValue(new Error());
 
     const promise = sut.auth(makeFakeAuthentication());
 
