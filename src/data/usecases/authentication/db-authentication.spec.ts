@@ -98,7 +98,6 @@ describe("DbAuthentication UseCase", () => {
     });
 
     const compareSpy = vi.spyOn(hashComparer, "compare");
-
     const authData = makeFakeAuthentication();
 
     await sut.auth(authData);
@@ -150,5 +149,16 @@ describe("DbAuthentication UseCase", () => {
     const promise = sut.auth(makeFakeAuthentication());
 
     await expect(promise).rejects.toThrow();
+  });
+
+  test("Should return a token on auth success", async () => {
+    const { sut, tokenGenerator } = makeSut();
+    const token = faker.string.alphanumeric();
+
+    vi.spyOn(tokenGenerator, "generate").mockResolvedValue(token);
+
+    const accessToken = await sut.auth(makeFakeAuthentication());
+
+    expect(accessToken).toEqual(token);
   });
 });
