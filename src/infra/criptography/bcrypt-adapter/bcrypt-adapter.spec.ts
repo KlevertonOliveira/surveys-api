@@ -74,4 +74,16 @@ describe("Bcrypt Adapter", () => {
 
     expect(result).toBeTruthy();
   });
+
+  test("Should return false when compare fails", async () => {
+    const sut = makeSut();
+    compareMock.mockResolvedValue(false);
+
+    const result = await sut.compare(
+      faker.string.alphanumeric(),
+      faker.string.alphanumeric(),
+    );
+
+    expect(result).toBeFalsy();
+  });
 });
