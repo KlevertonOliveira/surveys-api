@@ -18,9 +18,15 @@ export class DbAuthentication implements Authentication {
 
     if (!account) return null;
 
-    await this.deps.hashComparer.compare(params.password, account.password);
-    await this.deps.tokenGenerator.generate(account.id);
+    const isPasswordValid = await this.deps.hashComparer.compare(
+      params.password,
+      account.password,
+    );
 
-    return null;
+    if (!isPasswordValid) return null;
+
+    const accessToken = await this.deps.tokenGenerator.generate(account.id);
+
+    return accessToken;
   }
 }
