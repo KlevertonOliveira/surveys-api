@@ -10,7 +10,7 @@ import { TokenGenerator } from "@/data/protocols/cryptography/token-generator";
 
 class LoadAccountByEmailRepositoryStub implements LoadAccountByEmailRepository {
   async load(_mail: string): Promise<AccountModel> {
-    return mockAccount;
+    return mockAccountData;
   }
 }
 
@@ -22,7 +22,7 @@ class HashComparerStub implements HashComparer {
 
 class TokenGeneratorStub implements TokenGenerator {
   async generate(_id: string): Promise<string> {
-    return faker.string.alphanumeric();
+    return mockAccessToken;
   }
 }
 
@@ -55,6 +55,18 @@ const makeFakeAuthentication = (): AuthenticationModel => ({
   email: faker.internet.email(),
   password: faker.internet.password(),
 });
+
+const mockAccountId = faker.string.uuid();
+
+const mockHashedPassword = faker.internet.password();
+
+const mockAccountData = {
+  ...mockAccount,
+  id: mockAccountId,
+  password: mockHashedPassword,
+};
+
+const mockAccessToken = faker.string.alphanumeric();
 
 describe("DbAuthentication UseCase", () => {
   test("Should call LoadAccountByEmailRepository with correct email", async () => {
@@ -89,20 +101,17 @@ describe("DbAuthentication UseCase", () => {
   });
 
   test("Should call HashComparer with correct values", async () => {
-    const { sut, loadAccountByEmailRepository, hashComparer } = makeSut();
-
-    const hashedPassword = faker.internet.password();
-    vi.spyOn(loadAccountByEmailRepository, "load").mockResolvedValue({
-      ...mockAccount,
-      password: hashedPassword,
-    });
+    const { sut, hashComparer } = makeSut();
 
     const compareSpy = vi.spyOn(hashComparer, "compare");
     const authData = makeFakeAuthentication();
 
     await sut.auth(authData);
 
-    expect(compareSpy).toHaveBeenCalledWith(authData.password, hashedPassword);
+    expect(compareSpy).toHaveBeenCalledWith(
+      authData.password,
+      mockHashedPassword,
+    );
   });
 
   test("Should call HashComparer with correct values", async () => {
@@ -126,19 +135,13 @@ describe("DbAuthentication UseCase", () => {
   });
 
   test("Should call TokenGenerator with correct id", async () => {
-    const { sut, loadAccountByEmailRepository, tokenGenerator } = makeSut();
-
-    const id = faker.string.uuid();
-    vi.spyOn(loadAccountByEmailRepository, "load").mockResolvedValue({
-      ...mockAccount,
-      id,
-    });
+    const { sut, tokenGenerator } = makeSut();
 
     const generateSpy = vi.spyOn(tokenGenerator, "generate");
 
     await sut.auth(makeFakeAuthentication());
 
-    expect(generateSpy).toHaveBeenCalledWith(id);
+    expect(generateSpy).toHaveBeenCalledWith(mockAccountId);
   });
 
   test("Should throw if TokenGenerator throws", async () => {
@@ -152,13 +155,10 @@ describe("DbAuthentication UseCase", () => {
   });
 
   test("Should return a token on auth success", async () => {
-    const { sut, tokenGenerator } = makeSut();
-    const token = faker.string.alphanumeric();
-
-    vi.spyOn(tokenGenerator, "generate").mockResolvedValue(token);
+    const { sut } = makeSut();
 
     const accessToken = await sut.auth(makeFakeAuthentication());
 
-    expect(accessToken).toEqual(token);
+    expect(accessToken).toEqual(mockAccessToken);
   });
 });
