@@ -1,12 +1,15 @@
-import { LoadAccountByEmailRepository } from "@/data/protocols/db/load-account-by-email-repository";
-import { AccountModel } from "@/domain/models";
-import { mockAccount } from "@/tests/mocks";
 import { describe, test, expect, vi } from "vitest";
-import { DbAuthentication } from "./db-authentication";
-import { HashComparer } from "@/data/protocols/cryptography/hash-comparer";
-import { faker } from "@faker-js/faker";
+import { AccountModel } from "@/domain/models";
 import { AuthenticationModel } from "@/domain/usecases";
-import { TokenGenerator } from "@/data/protocols/cryptography/token-generator";
+import { DbAuthentication } from "@/data/usecases/";
+import {
+  TokenGenerator,
+  HashComparer,
+  LoadAccountByEmailRepository,
+  UpdateAccessTokenRepository,
+} from "@/data/protocols";
+import { mockAccount } from "@/tests/mocks";
+import { faker } from "@faker-js/faker";
 
 class LoadAccountByEmailRepositoryStub implements LoadAccountByEmailRepository {
   async load(_mail: string): Promise<AccountModel> {
@@ -26,21 +29,31 @@ class TokenGeneratorStub implements TokenGenerator {
   }
 }
 
+class UpdateAccessTokenRepositoryStub implements UpdateAccessTokenRepository {
+  async update(_id: string, _accessToken: string): Promise<void> {
+    return;
+  }
+}
+
 type SutTypes = {
   sut: DbAuthentication;
   loadAccountByEmailRepository: LoadAccountByEmailRepository;
   hashComparer: HashComparer;
   tokenGenerator: TokenGenerator;
+  updateAccessTokenRepository: UpdateAccessTokenRepository;
 };
 
 const makeSut = (): SutTypes => {
   const loadAccountByEmailRepository = new LoadAccountByEmailRepositoryStub();
   const hashComparer = new HashComparerStub();
   const tokenGenerator = new TokenGeneratorStub();
+  const updateAccessTokenRepository = new UpdateAccessTokenRepositoryStub();
+
   const sut = new DbAuthentication({
     loadAccountByEmailRepository,
     hashComparer,
     tokenGenerator,
+    updateAccessTokenRepository,
   });
 
   return {
@@ -48,6 +61,7 @@ const makeSut = (): SutTypes => {
     loadAccountByEmailRepository,
     hashComparer,
     tokenGenerator,
+    updateAccessTokenRepository,
   };
 };
 
@@ -160,5 +174,14 @@ describe("DbAuthentication UseCase", () => {
     const accessToken = await sut.auth(makeFakeAuthentication());
 
     expect(accessToken).toEqual(mockAccessToken);
+  });
+
+  test("Should call UpdateAccessTokenRepository with correct values", async () => {
+    const { sut, updateAccessTokenRepository } = makeSut();
+    const updateSpy = vi.spyOn(updateAccessTokenRepository, "update");
+
+    const accessToken = await sut.auth(makeFakeAuthentication());
+
+    expect(updateSpy).toHaveBeenCalledWith(mockAccountId, accessToken);
   });
 });
