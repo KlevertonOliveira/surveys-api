@@ -62,4 +62,16 @@ describe("Bcrypt Adapter", () => {
     expect(compareMock).toHaveBeenCalledOnce();
     expect(compareMock).toHaveBeenCalledWith(value, hash);
   });
+
+  test("Should return true when compare succeeds", async () => {
+    const sut = makeSut();
+    compareMock.mockResolvedValue(true);
+
+    const result = await sut.compare(
+      faker.string.alphanumeric(),
+      faker.string.alphanumeric(),
+    );
+
+    expect(result).toBeTruthy();
+  });
 });
