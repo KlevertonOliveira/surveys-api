@@ -48,5 +48,13 @@ describe("MongoAccountRepository", () => {
         id: expect.any(String),
       });
     });
+
+    test("Should return null on load fail", async () => {
+      const sut = makeSut();
+
+      const account = await sut.load(faker.internet.email());
+
+      expect(account).toBeNull();
+    });
   });
 });
