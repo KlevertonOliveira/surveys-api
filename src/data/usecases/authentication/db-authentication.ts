@@ -31,7 +31,10 @@ export class DbAuthentication implements Authentication {
     if (!isPasswordValid) return null;
 
     const accessToken = await this.deps.encrypter.encrypt(account.id);
-    await this.deps.updateAccessTokenRepository.update(account.id, accessToken);
+    await this.deps.updateAccessTokenRepository.updateAccessToken(
+      account.id,
+      accessToken,
+    );
 
     return accessToken;
   }

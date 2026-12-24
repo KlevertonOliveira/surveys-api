@@ -30,7 +30,7 @@ class EncrypterStub implements Encrypter {
 }
 
 class UpdateAccessTokenRepositoryStub implements UpdateAccessTokenRepository {
-  async update(_id: string, _accessToken: string): Promise<void> {
+  async updateAccessToken(_id: string, _accessToken: string): Promise<void> {
     return;
   }
 }
@@ -178,7 +178,10 @@ describe("DbAuthentication UseCase", () => {
 
   test("Should call UpdateAccessTokenRepository with correct values", async () => {
     const { sut, updateAccessTokenRepository } = makeSut();
-    const updateSpy = vi.spyOn(updateAccessTokenRepository, "update");
+    const updateSpy = vi.spyOn(
+      updateAccessTokenRepository,
+      "updateAccessToken",
+    );
 
     const accessToken = await sut.auth(makeFakeAuthentication());
 
@@ -187,9 +190,10 @@ describe("DbAuthentication UseCase", () => {
 
   test("Should throw if UpdateAccessTokenRepository throws", async () => {
     const { sut, updateAccessTokenRepository } = makeSut();
-    vi.spyOn(updateAccessTokenRepository, "update").mockRejectedValue(
-      new Error(),
-    );
+    vi.spyOn(
+      updateAccessTokenRepository,
+      "updateAccessToken",
+    ).mockRejectedValue(new Error());
 
     const promise = sut.auth(makeFakeAuthentication());
 
