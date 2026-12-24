@@ -1,9 +1,10 @@
 import { Express, Router } from "express";
-import setupSignupRoutes from "@/main/routes/signup/signup-routes";
+import { setupSignupRoutes, setupLoginRoutes } from "@/main/routes";
 
 export default async (app: Express): Promise<void> => {
   const router = Router();
   app.use("/api", router);
 
   setupSignupRoutes(router);
+  setupLoginRoutes(router);
 };
