@@ -37,7 +37,7 @@ describe("MongoAccountRepository", () => {
         password: faker.internet.password(),
       };
 
-      MongoHelper.getCollection("accounts").insertOne(accountData);
+      await MongoHelper.getCollection("accounts").insertOne(accountData);
 
       const account = await sut.load(accountData.email);
 
@@ -55,6 +55,36 @@ describe("MongoAccountRepository", () => {
       const account = await sut.load(faker.internet.email());
 
       expect(account).toBeNull();
+    });
+  });
+
+  describe("UpdateAccessToken", () => {
+    test("Should update account's accessToken on updateAccessToken success", async () => {
+      const sut = makeSut();
+
+      const accountData = {
+        name: faker.person.firstName(),
+        email: faker.internet.email(),
+        password: faker.internet.password(),
+      };
+
+      const accountCollection = MongoHelper.getCollection("accounts");
+
+      const fakeAccount = await accountCollection.insertOne(accountData);
+      expect(fakeAccount).not.toHaveProperty("accessToken");
+
+      const token = faker.string.alphanumeric();
+      await sut.updateAccessToken(fakeAccount.insertedId.toString(), token);
+
+      const account = await accountCollection.findOne({
+        _id: fakeAccount.insertedId,
+      });
+
+      expect(account).toBeTruthy();
+      expect(account).toEqual({
+        ...accountData,
+        accessToken: token,
+      });
     });
   });
 });
