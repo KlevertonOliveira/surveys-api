@@ -27,4 +27,15 @@ describe("JwtAdapter", () => {
     expect(signMock).toHaveBeenCalledOnce();
     expect(signMock).toHaveBeenCalledWith({ id }, secret);
   });
+
+  test("Should return a token when sign succeeds", async () => {
+    const sut = makeSut();
+
+    const token = faker.string.alphanumeric();
+    signMock.mockResolvedValue(token);
+
+    const accessToken = await sut.encrypt(faker.string.uuid());
+
+    expect(accessToken).toEqual(token);
+  });
 });
