@@ -1,6 +1,6 @@
 {
   "name": "surveys-api",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Surveys API - A NodeJs Rest API using TDD, Clean Architecture and Typescript",
   "author": "Kleverton Oliveira",
   "scripts": {
