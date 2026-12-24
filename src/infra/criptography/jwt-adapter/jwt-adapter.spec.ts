@@ -38,4 +38,13 @@ describe("JwtAdapter", () => {
 
     expect(accessToken).toEqual(token);
   });
+
+  test("Should throw if sign throws", async () => {
+    const sut = makeSut();
+    signMock.mockRejectedValue(new Error());
+
+    const promise = sut.encrypt(faker.string.uuid());
+
+    await expect(promise).rejects.toThrow();
+  });
 });
