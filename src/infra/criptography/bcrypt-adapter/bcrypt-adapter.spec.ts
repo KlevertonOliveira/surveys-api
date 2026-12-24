@@ -20,7 +20,7 @@ vi.mock("bcrypt", () => ({
 }));
 
 const makeSut = (salt = 10): BcryptAdapter => {
-  return new BcryptAdapter(salt);
+  return new BcryptAdapter({ salt });
 };
 
 describe("Bcrypt Adapter", () => {

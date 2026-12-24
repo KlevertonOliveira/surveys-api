@@ -11,4 +11,6 @@ export const env = {
   mongoUrl: process.env.MONGO_URL,
   mongoDatabase: process.env.MONGO_DATABASE || "surveys",
   corsOrigins,
+  jwtSecret:
+    process.env.JWT_SECRET || "WLHCctu6uyJj9GM4DywztLxB4Pk1DxY6BHeFFVuEUyc=",
 };
