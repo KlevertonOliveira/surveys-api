@@ -1,7 +1,7 @@
 import { DbAddAccount } from "@/data/usecases";
 import { BcryptAdapter } from "@/infra/criptography";
 import {
-  MongoAddAccountRepository,
+  MongoAccountRepository,
   MongoLogErrorRepository,
 } from "@/infra/database/mongodb/repositories";
 import { LogControllerDecorator } from "@/main/decorators";
@@ -13,7 +13,7 @@ export const makeSignUpController = (): Controller => {
   const salt = 12;
 
   const addAccount = new DbAddAccount({
-    addAccountRepository: new MongoAddAccountRepository(),
+    addAccountRepository: new MongoAccountRepository(),
     hasher: new BcryptAdapter(salt),
   });
 

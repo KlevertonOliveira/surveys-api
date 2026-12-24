@@ -11,7 +11,7 @@ type AccountDocument = {
   password: string;
 };
 
-export class MongoAddAccountRepository implements AddAccountRepository {
+export class MongoAccountRepository implements AddAccountRepository {
   private readonly collection: Collection<AccountDocument>;
 
   constructor() {
