@@ -1,6 +1,7 @@
 import {
   AddAccountRepository,
   LoadAccountByEmailRepository,
+  UpdateAccessTokenRepository,
 } from "@/data/protocols";
 import { AccountModel } from "@/domain/models";
 import { AddAccountParams } from "@/domain/usecases";
@@ -15,7 +16,10 @@ type AccountDocument = {
 };
 
 export class MongoAccountRepository
-  implements AddAccountRepository, LoadAccountByEmailRepository
+  implements
+    AddAccountRepository,
+    LoadAccountByEmailRepository,
+    UpdateAccessTokenRepository
 {
   private readonly collection: Collection<AccountDocument>;
 
@@ -41,5 +45,12 @@ export class MongoAccountRepository
       ...account,
       id: account._id.toString(),
     };
+  }
+
+  async updateAccessToken(id: string, token: string): Promise<void> {
+    await this.collection.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: { accessToken: token } },
+    );
   }
 }
