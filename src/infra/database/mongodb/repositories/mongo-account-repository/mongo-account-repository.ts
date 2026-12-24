@@ -1,4 +1,7 @@
-import { AddAccountRepository } from "@/data/protocols";
+import {
+  AddAccountRepository,
+  LoadAccountByEmailRepository,
+} from "@/data/protocols";
 import { AccountModel } from "@/domain/models";
 import { AddAccountParams } from "@/domain/usecases";
 import { MongoHelper } from "@/infra/database/mongodb/helpers/mongo-helper";
@@ -11,7 +14,9 @@ type AccountDocument = {
   password: string;
 };
 
-export class MongoAccountRepository implements AddAccountRepository {
+export class MongoAccountRepository
+  implements AddAccountRepository, LoadAccountByEmailRepository
+{
   private readonly collection: Collection<AccountDocument>;
 
   constructor() {
@@ -24,6 +29,17 @@ export class MongoAccountRepository implements AddAccountRepository {
     return {
       ...accountData,
       id: account.insertedId.toString(),
+    };
+  }
+
+  async load(email: string): Promise<AccountModel | null> {
+    const account = await this.collection.findOne({ email });
+
+    if (!account) return null;
+
+    return {
+      ...account,
+      id: account._id.toString(),
     };
   }
 }
