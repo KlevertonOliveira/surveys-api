@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, afterAll } from "vitest";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import { MongoHelper } from "@/infra/database/mongodb/helpers/mongo-helper";
+import { MongoHelper } from "@/infra/db/mongodb/helpers/mongo-helper";
 import { env } from "@/main/config/env";
 
 if (env.nodeEnv !== "test") {

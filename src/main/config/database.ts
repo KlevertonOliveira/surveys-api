@@ -1,4 +1,4 @@
-import { MongoHelper } from "@/infra/database/mongodb/helpers/mongo-helper";
+import { MongoHelper } from "@/infra/db/mongodb/helpers/mongo-helper";
 import { env } from "@/main/config/env";
 
 export const setupDatabase = async (): Promise<void> => {

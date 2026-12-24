@@ -3,7 +3,7 @@ import { BcryptAdapter } from "@/infra/criptography";
 import {
   MongoAccountRepository,
   MongoLogErrorRepository,
-} from "@/infra/database/mongodb/repositories";
+} from "@/infra/db/mongodb/repositories";
 import { LogControllerDecorator } from "@/main/decorators";
 import { SignUpController } from "@/presentation/controllers";
 import { Controller } from "@/presentation/protocols";
