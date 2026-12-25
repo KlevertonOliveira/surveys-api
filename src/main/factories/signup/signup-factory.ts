@@ -13,8 +13,11 @@ import { env } from "@/main/config/env";
 export const makeSignUpController = (): Controller => {
   const salt = 12;
 
+  const mongoAccountRepository = new MongoAccountRepository();
+
   const addAccount = new DbAddAccount({
-    addAccountRepository: new MongoAccountRepository(),
+    addAccountRepository: mongoAccountRepository,
+    loadAccountByEmailRepository: mongoAccountRepository,
     hasher: new BcryptAdapter({ salt }),
   });
 
@@ -22,7 +25,6 @@ export const makeSignUpController = (): Controller => {
 
   const encrypter = new JWTAdapter({ secret: env.jwtSecret });
   const hashComparer = new BcryptAdapter({ salt: 12 });
-  const mongoAccountRepository = new MongoAccountRepository();
 
   const authentication = new DbAuthentication({
     encrypter,
