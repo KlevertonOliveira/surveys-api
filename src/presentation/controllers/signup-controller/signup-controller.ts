@@ -4,8 +4,9 @@ import {
   HttpRequest,
   HttpResponse,
 } from "@/presentation/protocols";
-import { badRequest, ok, serverError } from "@/presentation/helpers";
+import { badRequest, forbidden, ok, serverError } from "@/presentation/helpers";
 import { Validation } from "@/presentation/validation/protocols";
+import { EmailInUseError } from "@/presentation/errors";
 
 type Dependencies = {
   addAccount: AddAccount;
@@ -23,7 +24,10 @@ export class SignUpController implements Controller {
       if (validationError) return badRequest(validationError);
 
       const { name, email, password } = httpRequest.body;
-      await this.deps.addAccount.add({ name, email, password });
+
+      const account = await this.deps.addAccount.add({ name, email, password });
+
+      if (!account) return forbidden(new EmailInUseError());
 
       const accessToken = await this.deps.authentication.auth({
         email,

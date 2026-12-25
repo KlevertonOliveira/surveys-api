@@ -15,6 +15,13 @@ export const unauthorized = (): HttpResponse => {
   };
 };
 
+export const forbidden = (error: Error): HttpResponse => {
+  return {
+    statusCode: HttpStatusCode.forbidden,
+    body: error,
+  };
+};
+
 export const serverError = (error: Error): HttpResponse => {
   return {
     statusCode: HttpStatusCode.serverError,
