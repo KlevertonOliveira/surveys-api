@@ -1,4 +1,4 @@
-import { AddAccount } from "@/domain/usecases";
+import { AddAccount, Authentication } from "@/domain/usecases";
 import {
   Controller,
   HttpRequest,
@@ -9,6 +9,7 @@ import { Validation } from "@/presentation/validation/protocols";
 
 type Dependencies = {
   addAccount: AddAccount;
+  authentication: Authentication;
   validation: Validation;
 };
 
@@ -23,6 +24,8 @@ export class SignUpController implements Controller {
 
       const { name, email, password } = httpRequest.body;
       const account = await this.deps.addAccount.add({ name, email, password });
+
+      await this.deps.authentication.auth({ email, password });
 
       return ok(account);
     } catch (error) {
