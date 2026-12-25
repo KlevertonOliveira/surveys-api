@@ -15,16 +15,20 @@ type Dependencies = {
 export class DbAddAccount implements AddAccount {
   constructor(private readonly deps: Dependencies) {}
 
-  async add(accountData: AddAccountParams): Promise<AccountModel> {
-    await this.deps.loadAccountByEmailRepository.load(accountData.email);
+  async add(accountData: AddAccountParams): Promise<AccountModel | null> {
+    const account = await this.deps.loadAccountByEmailRepository.load(
+      accountData.email,
+    );
+
+    if (account) return null;
 
     const hashedPassword = await this.deps.hasher.hash(accountData.password);
 
-    const account = await this.deps.addAccountRepository.add({
+    const newAccount = await this.deps.addAccountRepository.add({
       ...accountData,
       password: hashedPassword,
     });
 
-    return account;
+    return newAccount;
   }
 }
