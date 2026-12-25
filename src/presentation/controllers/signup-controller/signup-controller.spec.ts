@@ -2,8 +2,12 @@ import { describe, expect, test, vi } from "vitest";
 import { AddAccount, Authentication } from "@/domain/usecases";
 import { SignUpController } from "@/presentation/controllers";
 import { HttpRequest } from "@/presentation/protocols";
-import { MissingParamError, ServerError } from "@/presentation/errors";
-import { badRequest, ok, serverError } from "@/presentation/helpers";
+import {
+  MissingParamError,
+  ServerError,
+  EmailInUseError,
+} from "@/presentation/errors";
+import { badRequest, forbidden, ok, serverError } from "@/presentation/helpers";
 import { Validation } from "@/presentation/validation/protocols";
 import { mockAccount } from "@/tests/mocks";
 import {
@@ -127,6 +131,16 @@ describe("SignUp Controller", () => {
     const httpResponse = await sut.handle(makeValidHttpRequest());
 
     expect(httpResponse).toEqual(serverError(new ServerError()));
+  });
+
+  test("Should return 403 if AddAccount returns null", async () => {
+    const { sut, addAccount } = makeSut();
+
+    vi.spyOn(addAccount, "add").mockResolvedValue(null);
+
+    const httpResponse = await sut.handle(makeValidHttpRequest());
+
+    expect(httpResponse).toEqual(forbidden(new EmailInUseError()));
   });
 
   test("Should return an access token on success (200)", async () => {
