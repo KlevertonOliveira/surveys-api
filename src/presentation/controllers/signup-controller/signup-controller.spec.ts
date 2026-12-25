@@ -120,6 +120,15 @@ describe("SignUp Controller", () => {
     expect(authSpy).toHaveBeenCalledWith({ email, password });
   });
 
+  test("Should return 500 if Authentication throws", async () => {
+    const { sut, authentication } = makeSut();
+    vi.spyOn(authentication, "auth").mockRejectedValue(new Error());
+
+    const httpResponse = await sut.handle(makeValidHttpRequest());
+
+    expect(httpResponse).toEqual(serverError(new ServerError()));
+  });
+
   test("Should return 200 if valid data is provided", async () => {
     const { sut } = makeSut();
 
