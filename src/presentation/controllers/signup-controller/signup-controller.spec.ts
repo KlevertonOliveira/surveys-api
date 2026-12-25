@@ -129,11 +129,11 @@ describe("SignUp Controller", () => {
     expect(httpResponse).toEqual(serverError(new ServerError()));
   });
 
-  test("Should return 200 if valid data is provided", async () => {
+  test("Should return an access token on success (200)", async () => {
     const { sut } = makeSut();
 
     const httpResponse = await sut.handle(makeValidHttpRequest(mockAccount));
 
-    expect(httpResponse).toEqual(ok(mockAccount));
+    expect(httpResponse).toEqual(ok({ accessToken: mockAccessToken }));
   });
 });
