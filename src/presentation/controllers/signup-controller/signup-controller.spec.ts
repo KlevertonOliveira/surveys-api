@@ -1,33 +1,43 @@
 import { describe, expect, test, vi } from "vitest";
-import { AddAccount } from "@/domain/usecases";
+import { AddAccount, Authentication } from "@/domain/usecases";
 import { SignUpController } from "@/presentation/controllers";
 import { HttpRequest } from "@/presentation/protocols";
 import { MissingParamError, ServerError } from "@/presentation/errors";
 import { badRequest, ok, serverError } from "@/presentation/helpers";
 import { Validation } from "@/presentation/validation/protocols";
 import { mockAccount } from "@/tests/mocks";
-import { AddAccountStub, ValidationStub } from "@/tests/stubs";
+import {
+  AddAccountStub,
+  AuthenticationStub,
+  ValidationStub,
+} from "@/tests/stubs";
 import { faker } from "@faker-js/faker";
 
 type SutTypes = {
   sut: SignUpController;
   addAccount: AddAccount;
   validation: Validation;
+  authentication: Authentication;
 };
+
+const mockAccessToken = faker.string.alphanumeric();
 
 const makeSut = (): SutTypes => {
   const addAccount = new AddAccountStub(mockAccount);
   const validation = new ValidationStub();
+  const authentication = new AuthenticationStub(mockAccessToken);
 
   const sut = new SignUpController({
     addAccount,
     validation,
+    authentication,
   });
 
   return {
     sut,
     addAccount,
     validation,
+    authentication,
   };
 };
 
@@ -96,6 +106,18 @@ describe("SignUp Controller", () => {
     const httpResponse = await sut.handle(makeValidHttpRequest());
 
     expect(httpResponse).toEqual(serverError(new ServerError()));
+  });
+
+  test("Should call Authentication with correct values", async () => {
+    const { sut, authentication } = makeSut();
+    const authSpy = vi.spyOn(authentication, "auth");
+
+    const email = faker.internet.email();
+    const password = faker.internet.password();
+
+    await sut.handle(makeValidHttpRequest({ email, password }));
+
+    expect(authSpy).toHaveBeenCalledWith({ email, password });
   });
 
   test("Should return 200 if valid data is provided", async () => {
