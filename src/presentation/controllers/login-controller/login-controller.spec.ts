@@ -1,6 +1,5 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect, test, vi } from "vitest";
-import { LoginController } from "./login-controller";
+import { Authentication } from "@/domain/usecases";
 import {
   badRequest,
   ok,
@@ -8,20 +7,10 @@ import {
   unauthorized,
 } from "@/presentation/helpers";
 import { HttpRequest } from "@/presentation/protocols";
-import { Authentication, AuthenticationModel } from "@/domain/usecases";
+import { LoginController } from "@/presentation/controllers";
 import { Validation } from "@/presentation/validation/protocols";
-
-class AuthenticationStub implements Authentication {
-  async auth(_params: AuthenticationModel): Promise<string> {
-    return faker.string.alphanumeric();
-  }
-}
-
-class ValidationStub implements Validation {
-  validate(_input: Record<string, unknown>): Error | null {
-    return null;
-  }
-}
+import { AuthenticationStub, ValidationStub } from "@/tests/stubs";
+import { faker } from "@faker-js/faker";
 
 type SutTypes = {
   sut: LoginController;
@@ -31,7 +20,7 @@ type SutTypes = {
 
 const makeSut = (): SutTypes => {
   const validation = new ValidationStub();
-  const authentication = new AuthenticationStub();
+  const authentication = new AuthenticationStub(faker.string.alphanumeric());
   const sut = new LoginController({ validation, authentication });
 
   return { sut, authentication, validation };

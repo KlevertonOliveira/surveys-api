@@ -1,25 +1,13 @@
 import { describe, expect, test, vi } from "vitest";
-import { AddAccount, AddAccountParams } from "@/domain/usecases";
-import { AccountModel } from "@/domain/models";
+import { AddAccount } from "@/domain/usecases";
 import { SignUpController } from "@/presentation/controllers";
-import { MissingParamError, ServerError } from "@/presentation/errors";
-import { Validation } from "@/presentation/validation/protocols";
-import { badRequest, ok, serverError } from "@/presentation/helpers";
 import { HttpRequest } from "@/presentation/protocols";
+import { MissingParamError, ServerError } from "@/presentation/errors";
+import { badRequest, ok, serverError } from "@/presentation/helpers";
+import { Validation } from "@/presentation/validation/protocols";
 import { mockAccount } from "@/tests/mocks";
+import { AddAccountStub, ValidationStub } from "@/tests/stubs";
 import { faker } from "@faker-js/faker";
-
-class AddAccountStub implements AddAccount {
-  async add(_account: AddAccountParams): Promise<AccountModel> {
-    return mockAccount;
-  }
-}
-
-class ValidationStub implements Validation {
-  validate(_input: unknown): Error | null {
-    return null;
-  }
-}
 
 type SutTypes = {
   sut: SignUpController;
@@ -28,7 +16,7 @@ type SutTypes = {
 };
 
 const makeSut = (): SutTypes => {
-  const addAccount = new AddAccountStub();
+  const addAccount = new AddAccountStub(mockAccount);
   const validation = new ValidationStub();
 
   const sut = new SignUpController({

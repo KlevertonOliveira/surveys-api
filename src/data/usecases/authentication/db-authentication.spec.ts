@@ -1,5 +1,4 @@
 import { describe, test, expect, vi } from "vitest";
-import { AccountModel } from "@/domain/models";
 import { AuthenticationModel } from "@/domain/usecases";
 import { DbAuthentication } from "@/data/usecases/";
 import {
@@ -9,31 +8,13 @@ import {
   UpdateAccessTokenRepository,
 } from "@/data/protocols";
 import { mockAccount } from "@/tests/mocks";
+import {
+  EncrypterStub,
+  HashComparerStub,
+  LoadAccountByEmailRepositoryStub,
+  UpdateAccessTokenRepositoryStub,
+} from "@/tests/stubs";
 import { faker } from "@faker-js/faker";
-
-class LoadAccountByEmailRepositoryStub implements LoadAccountByEmailRepository {
-  async load(_mail: string): Promise<AccountModel> {
-    return mockAccountData;
-  }
-}
-
-class HashComparerStub implements HashComparer {
-  async compare(_value: string, _hash: string): Promise<boolean> {
-    return true;
-  }
-}
-
-class EncrypterStub implements Encrypter {
-  async encrypt(_id: string): Promise<string> {
-    return mockAccessToken;
-  }
-}
-
-class UpdateAccessTokenRepositoryStub implements UpdateAccessTokenRepository {
-  async updateAccessToken(_id: string, _accessToken: string): Promise<void> {
-    return;
-  }
-}
 
 type SutTypes = {
   sut: DbAuthentication;
@@ -44,9 +25,11 @@ type SutTypes = {
 };
 
 const makeSut = (): SutTypes => {
-  const loadAccountByEmailRepository = new LoadAccountByEmailRepositoryStub();
-  const hashComparer = new HashComparerStub();
-  const encrypter = new EncrypterStub();
+  const loadAccountByEmailRepository = new LoadAccountByEmailRepositoryStub(
+    mockAccountData,
+  );
+  const hashComparer = new HashComparerStub(true);
+  const encrypter = new EncrypterStub(mockAccessToken);
   const updateAccessTokenRepository = new UpdateAccessTokenRepositoryStub();
 
   const sut = new DbAuthentication({

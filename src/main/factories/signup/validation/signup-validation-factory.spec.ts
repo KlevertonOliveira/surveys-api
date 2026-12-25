@@ -5,14 +5,8 @@ import {
   RequiredFieldValidation,
   ValidationComposite,
 } from "@/presentation/validation/validators";
-import { makeSignUpValidation } from "./signup-validation-factory";
-import { EmailValidator } from "@/data/protocols";
-
-class EmailValidatorStub implements EmailValidator {
-  isValid(_email: string): boolean {
-    return true;
-  }
-}
+import { makeSignUpValidation } from "@/main/factories/signup/validation/signup-validation-factory";
+import { EmailValidatorStub } from "@/tests/stubs";
 
 describe("SignUpValidation Factory", () => {
   test("Should make ValidationComposite with correct validations", () => {

@@ -1,31 +1,15 @@
 import { describe, expect, test, vi } from "vitest";
-import { LogControllerDecorator } from "./log-controller-decorator";
-import {
-  Controller,
-  HttpRequest,
-  HttpResponse,
-  HttpStatusCode,
-} from "@/presentation/protocols";
-import { faker } from "@faker-js/faker";
 import { LogErrorRepository } from "@/data/protocols";
+import { HttpResponse, HttpStatusCode } from "@/presentation/protocols";
 import { serverError } from "@/presentation/helpers";
+import { LogControllerDecorator } from "@/main/decorators";
+import { ControllerStub, LogErrorRepositoryStub } from "@/tests/stubs";
+import { faker } from "@faker-js/faker";
 
 const httpResponseMock: HttpResponse = {
   statusCode: HttpStatusCode.ok,
   body: { name: faker.person.firstName() },
 };
-
-class ControllerStub implements Controller {
-  handle(_httpRequest: HttpRequest): Promise<HttpResponse> {
-    return Promise.resolve(httpResponseMock);
-  }
-}
-
-class LogErrorRepositoryStub implements LogErrorRepository {
-  async logError(_error: string): Promise<void> {
-    return Promise.resolve();
-  }
-}
 
 type SutTypes = {
   controller: ControllerStub;
@@ -34,7 +18,7 @@ type SutTypes = {
 };
 
 const makeSut = (): SutTypes => {
-  const controller = new ControllerStub();
+  const controller = new ControllerStub(httpResponseMock);
   const logErrorRepository = new LogErrorRepositoryStub();
   const sut = new LogControllerDecorator({ controller, logErrorRepository });
 

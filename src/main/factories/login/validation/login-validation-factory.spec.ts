@@ -4,14 +4,8 @@ import {
   RequiredFieldValidation,
   ValidationComposite,
 } from "@/presentation/validation/validators";
-import { EmailValidator } from "@/data/protocols";
-import { makeLoginValidation } from "./login-validation-factory";
-
-class EmailValidatorStub implements EmailValidator {
-  isValid(_email: string): boolean {
-    return true;
-  }
-}
+import { makeLoginValidation } from "@/main/factories/login/validation/login-validation-factory";
+import { EmailValidatorStub } from "@/tests/stubs";
 
 describe("LoginValidation Factory", () => {
   test("Should make ValidationComposite with correct validations", () => {
@@ -21,7 +15,9 @@ describe("LoginValidation Factory", () => {
       ValidationComposite.build([
         new RequiredFieldValidation("email"),
         new RequiredFieldValidation("password"),
-        new EmailValidation({ emailValidator: new EmailValidatorStub() }),
+        new EmailValidation({
+          emailValidator: new EmailValidatorStub(),
+        }),
       ]),
     );
   });

@@ -1,14 +1,9 @@
-import { faker } from "@faker-js/faker";
 import { describe, test, expect, vi } from "vitest";
-import { EmailValidation } from "./email-validation";
 import { EmailValidator } from "@/data/protocols";
+import { EmailValidation } from "@/presentation/validation/validators";
 import { InvalidParamError } from "@/presentation/errors";
-
-class EmailValidatorStub implements EmailValidator {
-  isValid(_email: string): boolean {
-    return true;
-  }
-}
+import { EmailValidatorStub } from "@/tests/stubs";
+import { faker } from "@faker-js/faker";
 
 type SutTypes = {
   sut: EmailValidation;
@@ -55,7 +50,8 @@ describe("EmailValidation", () => {
   });
 
   test("Should return null if validation succeeds", () => {
-    const { sut } = makeSut();
+    const { sut, validator } = makeSut();
+    vi.spyOn(validator, "isValid").mockReturnValue(true);
 
     const result = sut.validate({ email: faker.internet.email() });
 

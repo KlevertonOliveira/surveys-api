@@ -1,24 +1,11 @@
+import { describe, expect, test, vi } from "vitest";
+import { DbAddAccount } from "@/data/usecases";
 import { AddAccountRepository, Hasher } from "@/data/protocols";
 import { mockAccount } from "@/tests/mocks";
+import { AddAccountRepositoryStub, HasherStub } from "@/tests/stubs";
 import { faker } from "@faker-js/faker";
-import { describe, expect, test, vi } from "vitest";
-import { DbAddAccount } from "./db-add-account";
-import { AddAccountParams } from "@/domain/usecases";
-import { AccountModel } from "@/domain/models";
 
 const mockHashedPassword = faker.internet.password();
-
-class HasherStub implements Hasher {
-  async hash(_value: string): Promise<string> {
-    return new Promise((resolve) => resolve(mockHashedPassword));
-  }
-}
-
-class AddAccountRepositoryStub implements AddAccountRepository {
-  async add(_accountData: AddAccountParams): Promise<AccountModel> {
-    return { ...mockAccount, password: mockHashedPassword };
-  }
-}
 
 type SutTypes = {
   sut: DbAddAccount;
@@ -27,8 +14,11 @@ type SutTypes = {
 };
 
 const makeSut = (): SutTypes => {
-  const hasher = new HasherStub();
-  const addAccountRepository = new AddAccountRepositoryStub();
+  const hasher = new HasherStub(mockHashedPassword);
+  const addAccountRepository = new AddAccountRepositoryStub({
+    ...mockAccount,
+    password: mockHashedPassword,
+  });
   const sut = new DbAddAccount({ hasher, addAccountRepository });
 
   return {
