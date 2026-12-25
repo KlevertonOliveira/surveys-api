@@ -23,11 +23,14 @@ export class SignUpController implements Controller {
       if (validationError) return badRequest(validationError);
 
       const { name, email, password } = httpRequest.body;
-      const account = await this.deps.addAccount.add({ name, email, password });
+      await this.deps.addAccount.add({ name, email, password });
 
-      await this.deps.authentication.auth({ email, password });
+      const accessToken = await this.deps.authentication.auth({
+        email,
+        password,
+      });
 
-      return ok(account);
+      return ok({ accessToken });
     } catch (error) {
       return serverError(new Error(String(error)));
     }
