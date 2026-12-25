@@ -23,14 +23,15 @@ type SutTypes = {
 };
 
 const makeSut = (): SutTypes => {
-  const loadAccountByEmailRepository = new LoadAccountByEmailRepositoryStub(
-    mockAccount,
-  );
+  const loadAccountByEmailRepository = new LoadAccountByEmailRepositoryStub();
+
   const hasher = new HasherStub(mockHashedPassword);
+
   const addAccountRepository = new AddAccountRepositoryStub({
     ...mockAccount,
     password: mockHashedPassword,
   });
+
   const sut = new DbAddAccount({
     loadAccountByEmailRepository,
     hasher,
@@ -53,6 +54,17 @@ describe("DbAddAccount Usecase", () => {
     await sut.add(mockAccount);
 
     expect(loadSpy).toHaveBeenCalledWith(mockAccount.email);
+  });
+
+  test("Should return null if LoadAccountByEmailRepository returns an account", async () => {
+    const { sut, loadAccountByEmailRepository } = makeSut();
+    vi.spyOn(loadAccountByEmailRepository, "load").mockResolvedValue(
+      mockAccount,
+    );
+
+    const account = await sut.add(mockAccount);
+
+    expect(account).toBeNull();
   });
 
   test("Should call Hasher with correct password", async () => {
