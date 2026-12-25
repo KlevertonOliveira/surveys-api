@@ -1,8 +1,16 @@
 import { describe, expect, test, vi } from "vitest";
 import { DbAddAccount } from "@/data/usecases";
-import { AddAccountRepository, Hasher } from "@/data/protocols";
+import {
+  AddAccountRepository,
+  Hasher,
+  LoadAccountByEmailRepository,
+} from "@/data/protocols";
 import { mockAccount } from "@/tests/mocks";
-import { AddAccountRepositoryStub, HasherStub } from "@/tests/stubs";
+import {
+  AddAccountRepositoryStub,
+  HasherStub,
+  LoadAccountByEmailRepositoryStub,
+} from "@/tests/stubs";
 import { faker } from "@faker-js/faker";
 
 const mockHashedPassword = faker.internet.password();
@@ -11,24 +19,42 @@ type SutTypes = {
   sut: DbAddAccount;
   hasher: Hasher;
   addAccountRepository: AddAccountRepository;
+  loadAccountByEmailRepository: LoadAccountByEmailRepository;
 };
 
 const makeSut = (): SutTypes => {
+  const loadAccountByEmailRepository = new LoadAccountByEmailRepositoryStub(
+    mockAccount,
+  );
   const hasher = new HasherStub(mockHashedPassword);
   const addAccountRepository = new AddAccountRepositoryStub({
     ...mockAccount,
     password: mockHashedPassword,
   });
-  const sut = new DbAddAccount({ hasher, addAccountRepository });
+  const sut = new DbAddAccount({
+    loadAccountByEmailRepository,
+    hasher,
+    addAccountRepository,
+  });
 
   return {
     sut,
     hasher,
     addAccountRepository,
+    loadAccountByEmailRepository,
   };
 };
 
 describe("DbAddAccount Usecase", () => {
+  test("Should call LoadAccountByEmailRepository with correct email", async () => {
+    const { sut, loadAccountByEmailRepository } = makeSut();
+    const loadSpy = vi.spyOn(loadAccountByEmailRepository, "load");
+
+    await sut.add(mockAccount);
+
+    expect(loadSpy).toHaveBeenCalledWith(mockAccount.email);
+  });
+
   test("Should call Hasher with correct password", async () => {
     const { sut, hasher } = makeSut();
     const HasherSpy = vi.spyOn(hasher, "hash");
